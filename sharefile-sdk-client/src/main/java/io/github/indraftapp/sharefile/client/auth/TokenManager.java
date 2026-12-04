@@ -1,5 +1,6 @@
 package io.github.indraftapp.sharefile.client.auth;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.indraftapp.sharefile.client.MetricNames;
 import io.github.indraftapp.sharefile.client.config.ShareFileConfig;
@@ -73,6 +74,7 @@ public final class TokenManager implements AutoCloseable {
   private volatile String clientSecret;
   private volatile OAuthToken currentToken;
   private volatile boolean trustCurrentTokenWithoutExpiry;
+  private volatile Credentials initialCredentials;
   private final ReentrantReadWriteLock tokenLock = new ReentrantReadWriteLock();
   private final ScheduledExecutorService scheduler;
   private volatile ScheduledFuture<?> scheduledRefresh;
@@ -107,7 +109,7 @@ public final class TokenManager implements AutoCloseable {
         objectMapper,
         MetricsProvider.noop(),
         initialToken,
-        true);
+        null);
   }
 
   public TokenManager(
@@ -148,7 +150,7 @@ public final class TokenManager implements AutoCloseable {
         objectMapper,
         metrics,
         null,
-        true);
+        null);
   }
 
   public TokenManager(
@@ -167,7 +169,7 @@ public final class TokenManager implements AutoCloseable {
         objectMapper,
         MetricsProvider.noop(),
         null,
-        true);
+        null);
   }
 
   public TokenManager(
@@ -187,7 +189,7 @@ public final class TokenManager implements AutoCloseable {
         objectMapper,
         metrics,
         null,
-        true);
+        null);
   }
 
   public TokenManager(
@@ -207,7 +209,7 @@ public final class TokenManager implements AutoCloseable {
         objectMapper,
         MetricsProvider.noop(),
         initialToken,
-        true);
+        null);
   }
 
   public TokenManager(
@@ -230,7 +232,7 @@ public final class TokenManager implements AutoCloseable {
         objectMapper,
         metrics,
         initialToken,
-        true);
+        null);
   }
 
   public TokenManager(
@@ -251,10 +253,16 @@ public final class TokenManager implements AutoCloseable {
         objectMapper,
         metrics,
         initialToken,
-        true);
+        null);
   }
 
-  private TokenManager(
+  /**
+   * Creates a token manager.
+   *
+   * @param initialCredentials credentials already resolved at client build, or null. Used once for
+   *     the first full authentication and discarded when a refresh fails.
+   */
+  public TokenManager(
       ShareFileConfig config,
       String clientId,
       String clientSecret,
@@ -264,7 +272,7 @@ public final class TokenManager implements AutoCloseable {
       ObjectMapper objectMapper,
       MetricsProvider metrics,
       OAuthToken initialToken,
-      boolean unused) {
+      Credentials initialCredentials) {
     this.config = Objects.requireNonNull(config, "config must not be null");
     this.credentialProvider =
         Objects.requireNonNull(credentialProvider, "credentialProvider must not be null");
@@ -272,6 +280,10 @@ public final class TokenManager implements AutoCloseable {
     this.tokenStore = Objects.requireNonNull(tokenStore, "tokenStore must not be null");
     this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
     this.metrics = Objects.requireNonNull(metrics, "metrics must not be null");
+    this.initialCredentials = initialCredentials;
+    if (initialCredentials != null) {
+      cacheClientCredentials(initialCredentials.clientId(), initialCredentials.clientSecret());
+    }
     cacheClientCredentials(clientId, clientSecret);
 
     ScheduledThreadPoolExecutor exec =
@@ -408,6 +420,7 @@ public final class TokenManager implements AutoCloseable {
     tokenLock.writeLock().lock();
     try {
       this.credentialProvider = credentialProvider;
+      initialCredentials = null;
       OAuthToken token = performFullAuthentication();
       applyToken(token);
       log.info("Token authentication succeeded after auth source update");
@@ -494,13 +507,20 @@ public final class TokenManager implements AutoCloseable {
     return executeTokenRequest(formBody.toString());
   }
 
-  /** Performs full authentication by calling CredentialProvider.resolve(). */
+  /**
+   * Performs full authentication. The credentials resolved once at client build are used for the
+   * first full authentication. A failed refresh discards that snapshot so fallback calls {@link
+   * CredentialProvider#resolve()}.
+   */
   private OAuthToken performFullAuthentication() {
-    Credentials credentials;
-    try {
-      credentials = credentialProvider.resolve();
-    } catch (CredentialResolutionException e) {
-      throw new ShareFileAuthenticationException("Failed to resolve credentials", e);
+    Credentials credentials = initialCredentials;
+    initialCredentials = null;
+    if (credentials == null) {
+      try {
+        credentials = credentialProvider.resolve();
+      } catch (CredentialResolutionException e) {
+        throw new ShareFileAuthenticationException("Failed to resolve credentials", e);
+      }
     }
     cacheClientCredentials(credentials.clientId(), credentials.clientSecret());
 
@@ -547,9 +567,9 @@ public final class TokenManager implements AutoCloseable {
             "failure",
             "status",
             String.valueOf(response.statusCode()));
-        String errorBody = new String(responseBody, StandardCharsets.UTF_8);
         throw new ShareFileAuthenticationException(
-            "Token endpoint returned HTTP %d: %s".formatted(response.statusCode(), errorBody));
+            "Token endpoint returned HTTP %d (%s)"
+                .formatted(response.statusCode(), oauthErrorCode(responseBody)));
       }
 
       OAuthToken token = objectMapper.readValue(responseBody, OAuthToken.class);
@@ -642,6 +662,7 @@ public final class TokenManager implements AutoCloseable {
         log.info("Proactive token refresh succeeded");
       } catch (ShareFileAuthenticationException e) {
         log.warn("Proactive refresh failed, attempting full re-auth", e);
+        initialCredentials = null;
         try {
           OAuthToken token = performFullAuthentication();
           applyToken(token);
@@ -706,12 +727,18 @@ public final class TokenManager implements AutoCloseable {
 
   private String refreshOrAuthenticate(boolean forcedRefresh) {
     if (currentToken != null && currentToken.getRefreshToken() != null) {
+      if (clientId == null || clientSecret == null) {
+        initialCredentials = null;
+        throw new ShareFileAuthenticationException(
+            "Client credentials are required for token refresh");
+      }
       try {
         OAuthToken refreshed = performRefreshWithRetries();
         applyToken(refreshed);
         log.info("Token refresh succeeded");
         return refreshed.getAccessToken();
       } catch (ShareFileAuthenticationException e) {
+        initialCredentials = null;
         if (forcedRefresh) {
           log.warn("Forced token refresh failed, falling back to full re-auth", e);
         } else {
@@ -745,20 +772,23 @@ public final class TokenManager implements AutoCloseable {
   }
 
   private ClientCredentialsPair resolveClientCredentialsForRefresh() {
-    if (clientId != null && clientSecret != null) {
-      return new ClientCredentialsPair(clientId, clientSecret);
-    }
-
-    Credentials credentials;
-    try {
-      credentials = credentialProvider.resolve();
-    } catch (CredentialResolutionException e) {
+    if (clientId == null || clientSecret == null) {
       throw new ShareFileAuthenticationException(
-          "Failed to resolve client credentials required for token refresh", e);
+          "Client credentials are required for token refresh");
     }
+    return new ClientCredentialsPair(clientId, clientSecret);
+  }
 
-    cacheClientCredentials(credentials.clientId(), credentials.clientSecret());
-    return new ClientCredentialsPair(credentials.clientId(), credentials.clientSecret());
+  private String oauthErrorCode(byte[] responseBody) {
+    try {
+      JsonNode error = objectMapper.readTree(responseBody).get("error");
+      if (error != null && error.isTextual() && !error.asText().isBlank()) {
+        return error.asText();
+      }
+    } catch (IOException ignored) {
+      return "token request failed";
+    }
+    return "token request failed";
   }
 
   private void cacheClientCredentials(String clientId, String clientSecret) {

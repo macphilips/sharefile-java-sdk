@@ -1,4 +1,4 @@
-package io.github.indraftapp.sharefile.client.internal;
+package io.github.indraftapp.sharefile.client;
 
 import io.github.indraftapp.sharefile.client.http.HttpTransport;
 import io.github.indraftapp.sharefile.core.exception.ShareFileNetworkException;

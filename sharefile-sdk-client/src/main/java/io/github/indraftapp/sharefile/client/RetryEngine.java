@@ -1,6 +1,5 @@
-package io.github.indraftapp.sharefile.client.internal;
+package io.github.indraftapp.sharefile.client;
 
-import io.github.indraftapp.sharefile.client.MetricNames;
 import io.github.indraftapp.sharefile.client.http.HttpTransport;
 import io.github.indraftapp.sharefile.client.retry.RetryConfig;
 import io.github.indraftapp.sharefile.client.retry.RetryPolicy;

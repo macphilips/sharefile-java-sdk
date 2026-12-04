@@ -5,6 +5,7 @@ import io.github.indraftapp.sharefile.client.ShareFileClientBuilder;
 import io.github.indraftapp.sharefile.client.spi.CredentialProvider;
 import io.github.indraftapp.sharefile.spring.health.ShareFileHealthIndicator;
 import io.github.indraftapp.sharefile.spring.http.RestClientHttpTransport;
+import io.github.indraftapp.sharefile.spring.http.ShareFileClientHttpRequestFactory;
 import io.github.indraftapp.sharefile.spring.metrics.MicrometerMetricsProvider;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
@@ -22,7 +23,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
 /** Auto-configuration for ShareFile SDK Spring Boot integration. */
@@ -89,10 +89,13 @@ public class ShareFileAutoConfiguration {
         registry -> builder.metricsProvider(new MicrometerMetricsProvider(registry)));
 
     restClientBuilder.ifPresent(
-        builderBean ->
-            builder.httpTransport(
-                new RestClientHttpTransport(
-                    builderBean.requestFactory(new JdkClientHttpRequestFactory()).build())));
+        builderBean -> {
+          ShareFileClientHttpRequestFactory requestFactory =
+              new ShareFileClientHttpRequestFactory(properties.getHttp().getConnectTimeout());
+          builder.httpTransport(
+              new RestClientHttpTransport(
+                  builderBean.requestFactory(requestFactory).build(), requestFactory));
+        });
 
     return builder.build();
   }

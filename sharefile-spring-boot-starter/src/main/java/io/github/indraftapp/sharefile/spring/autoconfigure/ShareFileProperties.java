@@ -25,7 +25,7 @@ public class ShareFileProperties {
   public static class Auth {
     private String clientId;
     private String clientSecret;
-    private GrantType grantType = GrantType.PASSWORD;
+    private GrantType grantType = GrantType.AUTHORIZATION_CODE;
     private String username;
     private String password;
     private String code;

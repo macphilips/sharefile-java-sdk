@@ -5,7 +5,6 @@ import io.github.indraftapp.sharefile.client.auth.InMemoryTokenStore;
 import io.github.indraftapp.sharefile.client.auth.TokenManager;
 import io.github.indraftapp.sharefile.client.config.ShareFileConfig;
 import io.github.indraftapp.sharefile.client.http.HttpTransport;
-import io.github.indraftapp.sharefile.client.internal.ShareFileHttpClient;
 import io.github.indraftapp.sharefile.client.retry.RetryConfig;
 import io.github.indraftapp.sharefile.client.spi.Credentials;
 import io.github.indraftapp.sharefile.client.spi.MetricsProvider;

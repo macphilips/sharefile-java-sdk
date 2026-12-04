@@ -1,11 +1,12 @@
-package io.github.indraftapp.sharefile.client.internal;
+package io.github.indraftapp.sharefile.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.indraftapp.sharefile.client.MetricNames;
 import io.github.indraftapp.sharefile.client.http.HttpTransport;
+import io.github.indraftapp.sharefile.client.internal.LogSanitizer;
+import io.github.indraftapp.sharefile.client.internal.RecordingMetricsProvider;
 import io.github.indraftapp.sharefile.client.retry.RetryConfig;
 import io.github.indraftapp.sharefile.client.retry.RetryPolicy;
 import io.github.indraftapp.sharefile.client.spi.MetricsProvider;
@@ -87,12 +88,14 @@ class ObservabilityTest {
             Map.of("Authorization", "Bearer secret", "Accept", "application/json"));
     String body =
         LogSanitizer.redactBody(
-            "{\"access_token\":\"abc\",\"password\":\"pw\"}&client_secret=top-secret&safe=value");
+            "{\"access_token\":\"abc\",\"password\":\"pw\"}&client_secret=top-secret&code=oauth-code&safe=value");
 
     assertEquals("***", headers.get("Authorization"));
     assertEquals("application/json", headers.get("Accept"));
     assertTrue(body.contains("\"access_token\":\"***\""));
     assertTrue(body.contains("\"password\":\"***\""));
     assertTrue(body.contains("client_secret=***"));
+    assertTrue(body.contains("code=***"));
+    assertTrue(body.contains("safe=value"));
   }
 }

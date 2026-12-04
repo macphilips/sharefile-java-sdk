@@ -2,7 +2,6 @@ package io.github.indraftapp.sharefile.client;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
-import io.github.indraftapp.sharefile.client.internal.ShareFileHttpClient;
 import io.github.indraftapp.sharefile.client.retry.RetryPolicy;
 import io.github.indraftapp.sharefile.core.model.AsyncOperation;
 import io.github.indraftapp.sharefile.core.model.ODataEntity;
@@ -12,6 +11,7 @@ import io.github.indraftapp.sharefile.core.odata.ODataQuery;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -47,7 +47,7 @@ final class ResourceRequestExecutor {
 
   URI entityUri(String id) {
     Objects.requireNonNull(id, "id must not be null");
-    return URI.create("%s(%s)".formatted(basePath, id));
+    return URI.create("%s(%s)".formatted(basePath, encodePath(id)));
   }
 
   URI entityActionUri(String id, String action) {
@@ -65,14 +65,20 @@ final class ResourceRequestExecutor {
     if (keyFragments.length == 0) {
       throw new IllegalArgumentException("keyFragments must not be empty");
     }
-    return URI.create("%s(%s)".formatted(basePath, String.join(",", keyFragments)));
+    String encoded =
+        Arrays.stream(keyFragments)
+            .map(ResourceRequestExecutor::encodeKeyFragment)
+            .collect(Collectors.joining(","));
+    return URI.create("%s(%s)".formatted(basePath, encoded));
   }
 
   URI compositeKeyUri(Map<String, String> keys) {
     Objects.requireNonNull(keys, "key map must not be null");
     String result =
         keys.entrySet().stream()
-            .map((entry) -> "%s=%s".formatted(entry.getKey(), entry.getValue()))
+            .map(
+                (entry) ->
+                    "%s=%s".formatted(encodePath(entry.getKey()), encodePath(entry.getValue())))
             .collect(Collectors.joining(","));
     return URI.create("%s(%s)".formatted(basePath, result));
   }
@@ -201,6 +207,41 @@ final class ResourceRequestExecutor {
 
   private static String encode(String value) {
     return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
+  }
+
+  private static String encodeKeyFragment(String fragment) {
+    int separator = fragment.indexOf('=');
+    if (separator < 0) {
+      return encodePath(fragment);
+    }
+    return encodePath(fragment.substring(0, separator))
+        + "="
+        + encodePath(fragment.substring(separator + 1));
+  }
+
+  private static String encodePath(String value) {
+    StringBuilder encoded = new StringBuilder(value.length());
+    for (byte current : value.getBytes(StandardCharsets.UTF_8)) {
+      int unsigned = current & 0xFF;
+      if (isUnreserved(unsigned)) {
+        encoded.append((char) unsigned);
+      } else {
+        encoded.append('%');
+        encoded.append(Character.toUpperCase(Character.forDigit(unsigned >>> 4, 16)));
+        encoded.append(Character.toUpperCase(Character.forDigit(unsigned & 0x0F, 16)));
+      }
+    }
+    return encoded.toString();
+  }
+
+  private static boolean isUnreserved(int value) {
+    return (value >= 'A' && value <= 'Z')
+        || (value >= 'a' && value <= 'z')
+        || (value >= '0' && value <= '9')
+        || value == '-'
+        || value == '.'
+        || value == '_'
+        || value == '~';
   }
 
   private static String normalizeBasePath(String basePath) {

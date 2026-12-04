@@ -1,7 +1,10 @@
+val jacksonVersion = providers.gradleProperty("jacksonVersion").get()
+val slf4jVersion = providers.gradleProperty("slf4jVersion").get()
+
 dependencies {
     api(project(":sharefile-sdk-core"))
-    api("com.fasterxml.jackson.core:jackson-databind:2.17.2")
-    implementation("org.slf4j:slf4j-api:2.0.16")
+    api("com.fasterxml.jackson.core:jackson-databind:$jacksonVersion")
+    implementation("org.slf4j:slf4j-api:$slf4jVersion")
 
     testImplementation(platform("org.junit:junit-bom:5.11.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")

@@ -46,4 +46,15 @@ class ResourceRequestExecutorTest {
           "/Items(itemid=item-2,principalid=user-1)", executor.compositeKeyUri(keys).toString());
     }
   }
+
+  @Test
+  void entityUriEncodesCharactersThatWouldChangeTheRequest() {
+    try (ClientTestSupport.TestContext context =
+        ClientTestSupport.createContext(new ClientTestSupport.TestTransport())) {
+      ResourceRequestExecutor executor = context.executor();
+
+      assertEquals("/Items(a%2Fb%3Fc)", executor.entityUri("a/b?c").toString());
+      assertEquals("/Items(id=a%2Fb)", executor.compositeKeyUri("id=a/b").toString());
+    }
+  }
 }

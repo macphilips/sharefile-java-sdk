@@ -1,11 +1,11 @@
-package io.github.indraftapp.sharefile.client.internal;
+package io.github.indraftapp.sharefile.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.indraftapp.sharefile.client.MetricNames;
 import io.github.indraftapp.sharefile.client.http.HttpTransport;
+import io.github.indraftapp.sharefile.client.internal.RecordingMetricsProvider;
 import io.github.indraftapp.sharefile.client.retry.RetryConfig;
 import io.github.indraftapp.sharefile.client.retry.RetryPolicy;
 import io.github.indraftapp.sharefile.core.exception.ShareFileApiException;

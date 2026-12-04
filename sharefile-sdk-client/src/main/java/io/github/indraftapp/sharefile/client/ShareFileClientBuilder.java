@@ -7,7 +7,6 @@ import io.github.indraftapp.sharefile.client.auth.TokenManager;
 import io.github.indraftapp.sharefile.client.config.ShareFileConfig;
 import io.github.indraftapp.sharefile.client.http.HttpTransport;
 import io.github.indraftapp.sharefile.client.http.JdkHttpTransport;
-import io.github.indraftapp.sharefile.client.internal.ShareFileHttpClient;
 import io.github.indraftapp.sharefile.client.retry.RetryConfig;
 import io.github.indraftapp.sharefile.client.spi.CredentialProvider;
 import io.github.indraftapp.sharefile.client.spi.Credentials;
@@ -34,6 +33,7 @@ public final class ShareFileClientBuilder {
   private String baseUrl;
 
   private CredentialProvider credentialProvider;
+  private Credentials resolvedAtBuild;
   private String clientId;
   private String clientSecret;
   private String authorizationCode;
@@ -316,6 +316,13 @@ public final class ShareFileClientBuilder {
 
   private CredentialProvider resolveCredentialProvider() {
     if (credentialProvider != null) {
+      if (clientId == null || clientSecret == null) {
+        resolvedAtBuild =
+            Objects.requireNonNull(
+                credentialProvider.resolve(), "credentialProvider.resolve() must not return null");
+        clientId = resolvedAtBuild.clientId();
+        clientSecret = resolvedAtBuild.clientSecret();
+      }
       return credentialProvider;
     }
 
@@ -359,47 +366,17 @@ public final class ShareFileClientBuilder {
       ObjectMapper resolvedObjectMapper,
       MetricsProvider resolvedMetrics,
       OAuthToken initialToken) {
-    if (initialToken != null) {
-      if (clientId != null && clientSecret != null) {
-        return new TokenManager(
-            config,
-            clientId,
-            clientSecret,
-            resolvedProvider,
-            resolvedTransport,
-            resolvedTokenStore,
-            resolvedObjectMapper,
-            resolvedMetrics,
-            initialToken);
-      }
-      return new TokenManager(
-          config,
-          resolvedProvider,
-          resolvedTransport,
-          resolvedTokenStore,
-          resolvedObjectMapper,
-          resolvedMetrics,
-          initialToken);
-    }
-
-    if (clientId != null && clientSecret != null) {
-      return new TokenManager(
-          config,
-          clientId,
-          clientSecret,
-          resolvedProvider,
-          resolvedTransport,
-          resolvedTokenStore,
-          resolvedObjectMapper,
-          resolvedMetrics);
-    }
     return new TokenManager(
         config,
+        clientId,
+        clientSecret,
         resolvedProvider,
         resolvedTransport,
         resolvedTokenStore,
         resolvedObjectMapper,
-        resolvedMetrics);
+        resolvedMetrics,
+        initialToken,
+        resolvedAtBuild);
   }
 
   private static ExecutorService createDefaultExecutor() {

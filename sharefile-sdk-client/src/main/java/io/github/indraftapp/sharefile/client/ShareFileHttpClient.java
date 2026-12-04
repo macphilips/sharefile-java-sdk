@@ -1,12 +1,12 @@
-package io.github.indraftapp.sharefile.client.internal;
+package io.github.indraftapp.sharefile.client;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.github.indraftapp.sharefile.client.MetricNames;
 import io.github.indraftapp.sharefile.client.auth.TokenManager;
 import io.github.indraftapp.sharefile.client.http.HttpTransport;
+import io.github.indraftapp.sharefile.client.internal.LogSanitizer;
 import io.github.indraftapp.sharefile.client.retry.RetryConfig;
 import io.github.indraftapp.sharefile.client.retry.RetryPolicy;
 import io.github.indraftapp.sharefile.client.spi.MetricsProvider;
@@ -45,7 +45,7 @@ import lombok.extern.slf4j.Slf4j;
  * </ul>
  */
 @Slf4j
-public final class ShareFileHttpClient {
+final class ShareFileHttpClient {
   private static final int MAX_JSON_RESPONSE_BYTES = 10 * 1024 * 1024; // 10 MB
 
   private final HttpTransport transport;
@@ -68,7 +68,7 @@ public final class ShareFileHttpClient {
    * @param baseUrl the base API URL (e.g., {@code https://myco.sf-api.com/sf/v3})
    * @param readTimeout default read timeout for API requests
    */
-  public ShareFileHttpClient(
+  ShareFileHttpClient(
       HttpTransport transport,
       TokenManager tokenManager,
       ObjectMapper objectMapper,

@@ -13,6 +13,7 @@ import io.github.indraftapp.sharefile.client.config.ShareFileConfig;
 import io.github.indraftapp.sharefile.client.http.HttpTransport;
 import io.github.indraftapp.sharefile.client.spi.CredentialProvider;
 import io.github.indraftapp.sharefile.client.spi.Credentials;
+import io.github.indraftapp.sharefile.client.spi.MetricsProvider;
 import io.github.indraftapp.sharefile.core.exception.CredentialResolutionException;
 import io.github.indraftapp.sharefile.core.exception.ShareFileAuthenticationException;
 import io.github.indraftapp.sharefile.core.model.OAuthToken;
@@ -349,6 +350,35 @@ class TokenManagerTest {
   }
 
   @Test
+  void refreshWithoutCachedClientCredentialsDoesNotResolveProvider() {
+    OAuthToken expired = new OAuthToken();
+    expired.setAccessToken("expired-access");
+    expired.setRefreshToken("cached-refresh");
+    expired.setExpiresAt(Instant.now().minusSeconds(60));
+    tokenStore.save(expired);
+
+    tokenManager =
+        new TokenManager(config, credentialProvider, mockTransport, tokenStore, OBJECT_MAPPER);
+
+    assertThrows(ShareFileAuthenticationException.class, () -> tokenManager.getAccessToken());
+    assertEquals(0, credentialProvider.callCount.get());
+  }
+
+  @Test
+  void tokenErrorOmitsRawResponseBody() {
+    mockTransport.enqueueErrorResponse(
+        400, "{\"error\":\"invalid_client\",\"error_description\":\"secret-value\"}");
+    tokenManager = createTokenManager();
+
+    ShareFileAuthenticationException exception =
+        assertThrows(ShareFileAuthenticationException.class, () -> tokenManager.getAccessToken());
+
+    assertTrue(exception.getMessage().contains("HTTP 400"));
+    assertTrue(exception.getMessage().contains("invalid_client"));
+    assertFalse(exception.getMessage().contains("secret-value"));
+  }
+
+  @Test
   void cachedTokenWithoutExpiresAtTriggersRefreshInsteadOfBeingTrustedForever() {
     OAuthToken persisted = new OAuthToken();
     persisted.setAccessToken("persisted-access");
@@ -574,7 +604,9 @@ class TokenManagerTest {
             mockTransport,
             tokenStore,
             OBJECT_MAPPER,
-            preExisting);
+            MetricsProvider.noop(),
+            preExisting,
+            credentialProvider.credentials);
 
     Credentials rotatedCredentials =
         Credentials.builder()
@@ -625,9 +657,16 @@ class TokenManagerTest {
             mockTransport,
             tokenStore,
             OBJECT_MAPPER,
-            preExisting);
+            MetricsProvider.noop(),
+            preExisting,
+            credentialProvider.credentials);
 
     assertEquals("rotated-access", tokenManager.reauthenticateWithProvider(rotatedProvider));
+    assertEquals(1, rotatedProvider.callCount.get());
+    assertTrue(mockTransport.requests.get(0).body.contains("client_id=rotated-client-id"));
+    assertTrue(mockTransport.requests.get(0).body.contains("client_secret=rotated-client-secret"));
+    assertTrue(mockTransport.requests.get(0).body.contains("username=rotated-user%40example.com"));
+    assertTrue(mockTransport.requests.get(0).body.contains("password=rotated-pass"));
     assertEquals("reauth-access", tokenManager.reauthenticateWithCurrentSource());
 
     assertEquals(5, mockTransport.requests.size());
@@ -636,6 +675,61 @@ class TokenManagerTest {
     assertTrue(lastBody.contains("grant_type=password"));
     assertTrue(lastBody.contains("client_id=rotated-client-id"));
     assertTrue(lastBody.contains("client_secret=rotated-client-secret"));
+  }
+
+  @Test
+  void proactiveRefreshFailureDiscardsInitialCredentials() throws Exception {
+    OAuthToken cached = new OAuthToken();
+    cached.setAccessToken("cached-access");
+    cached.setRefreshToken("cached-refresh");
+    cached.setExpiresIn(3600L);
+    cached.setExpiresAt(Instant.now().plusSeconds(3600));
+    tokenStore.save(cached);
+
+    Credentials freshCredentials =
+        Credentials.builder()
+            .clientCredentials("fresh-client-id", "fresh-client-secret")
+            .passwordGrant("fresh-user@example.com", "fresh-pass")
+            .build();
+    CountingCredentialProvider freshProvider = new CountingCredentialProvider(freshCredentials);
+    tokenManager =
+        new TokenManager(
+            config,
+            CLIENT_ID,
+            CLIENT_SECRET,
+            freshProvider,
+            mockTransport,
+            tokenStore,
+            OBJECT_MAPPER,
+            MetricsProvider.noop(),
+            null,
+            credentialProvider.credentials);
+    scheduledRefresh(tokenManager).cancel(false);
+
+    mockTransport.enqueueErrorResponse(401, "{\"error\":\"invalid_grant\"}");
+    mockTransport.enqueueErrorResponse(401, "{\"error\":\"invalid_grant\"}");
+    mockTransport.enqueueErrorResponse(401, "{\"error\":\"invalid_grant\"}");
+    mockTransport.enqueueTokenResponse("fresh-access", "fresh-refresh", 3600);
+
+    var refresh = TokenManager.class.getDeclaredMethod("proactiveRefresh");
+    refresh.setAccessible(true);
+    refresh.invoke(tokenManager);
+
+    assertEquals(1, freshProvider.callCount.get());
+    assertEquals(4, mockTransport.requests.size());
+    for (int i = 0; i < 3; i++) {
+      assertTrue(mockTransport.requests.get(i).body.contains("grant_type=refresh_token"));
+    }
+    String body = mockTransport.requests.get(3).body;
+    assertTrue(body.contains("grant_type=password"));
+    assertTrue(body.contains("client_id=fresh-client-id"));
+    assertTrue(body.contains("client_secret=fresh-client-secret"));
+    assertTrue(body.contains("username=fresh-user%40example.com"));
+    assertTrue(body.contains("password=fresh-pass"));
+    assertEquals("fresh-access", tokenManager.getAccessToken());
+    OAuthToken saved = tokenStore.load().orElseThrow();
+    assertEquals("fresh-access", saved.getAccessToken());
+    assertEquals("fresh-refresh", saved.getRefreshToken());
   }
 
   @Test
@@ -697,7 +791,7 @@ class TokenManagerTest {
   }
 
   @Test
-  void dynamicProviderCanSupplyClientCredentialsForRefreshWhenNotSeededAtConstruction() {
+  void seededClientCredentialsAllowRefreshWithoutResolvingProvider() {
     OAuthToken expired = new OAuthToken();
     expired.setAccessToken("expired-access");
     expired.setRefreshToken("cached-refresh");
@@ -709,14 +803,22 @@ class TokenManagerTest {
 
     tokenManager =
         new TokenManager(
-            config, credentialProvider, mockTransport, tokenStore, OBJECT_MAPPER, expired);
+            config,
+            CLIENT_ID,
+            CLIENT_SECRET,
+            credentialProvider,
+            mockTransport,
+            tokenStore,
+            OBJECT_MAPPER,
+            expired);
 
     String token = tokenManager.getAccessToken();
 
     assertEquals("new-access", token);
-    assertEquals(1, credentialProvider.callCount.get());
+    assertEquals(0, credentialProvider.callCount.get());
     assertEquals(1, mockTransport.requests.size());
     assertTrue(mockTransport.requests.get(0).body.contains("grant_type=refresh_token"));
+    assertTrue(mockTransport.requests.get(0).body.contains("refresh_token=cached-refresh"));
     assertTrue(mockTransport.requests.get(0).body.contains("client_id=test-client-id"));
     assertTrue(mockTransport.requests.get(0).body.contains("client_secret=test-client-secret"));
   }

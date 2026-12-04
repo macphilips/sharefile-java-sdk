@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.indraftapp.sharefile.client.internal.RecordingMetricsProvider;
-import io.github.indraftapp.sharefile.client.internal.ShareFileHttpClient;
 import io.github.indraftapp.sharefile.client.retry.RetryConfig;
 import io.github.indraftapp.sharefile.client.spi.MetricsProvider;
 import io.github.indraftapp.sharefile.core.exception.ShareFileDownloadUrlExpiredException;
@@ -25,6 +24,7 @@ import java.util.concurrent.AbstractExecutorService;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -267,6 +267,7 @@ class TransferClientTest {
 
     Path file =
         Files.writeString(tempDir.resolve("streamed.txt"), "hello world", StandardCharsets.UTF_8);
+    AtomicLong transferred = new AtomicLong();
 
     try (ClientTestSupport.TestContext context = ClientTestSupport.createContext(transport)) {
       UploadResult result =
@@ -275,9 +276,14 @@ class TransferClientTest {
               .upload(
                   "folder-1",
                   file,
-                  UploadOptions.builder().method(UploadMethod.STREAMED).chunkSizeBytes(16).build());
+                  UploadOptions.builder()
+                      .method(UploadMethod.STREAMED)
+                      .chunkSizeBytes(16)
+                      .progressListener((sent, total) -> transferred.set(sent))
+                      .build());
 
       assertNull(result.getItemId());
+      assertEquals(Files.size(file), transferred.get());
       assertEquals(
           "https://storage.example.com/stream?index=0&byteOffset=0&hash=5eb63bbbe01eeed093cb22bb8f5acdc3&finish=true&filehash=5eb63bbbe01eeed093cb22bb8f5acdc3",
           transport.requests.get(1).uri().toString());

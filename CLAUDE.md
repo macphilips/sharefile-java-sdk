@@ -8,11 +8,9 @@ This file defines the rules AI coding agents must follow when working in this re
 
 ## 1. Project Status
 
-The project is currently in **pre-implementation**.
+The repository is a `1.0.0-SNAPSHOT` implementation of the SDK modules. Source already exists for core, client, the Spring Boot starter, test support, and the BOM.
 
-The technical specification, API reference, and implementation tickets are expected to exist before source code is generated. Do not invent architecture outside the approved documents.
-
-No production source code should be added until the relevant ticket has been selected and its dependencies are satisfied.
+New work still follows the approved documents. Do not invent architecture outside those documents, and do not add behavior beyond the relevant ticket until its dependencies are satisfied.
 
 ---
 

@@ -1,4 +1,4 @@
-package io.github.indraftapp.sharefile.client.internal;
+package io.github.indraftapp.sharefile.client;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.indraftapp.sharefile.client.auth.InMemoryTokenStore;

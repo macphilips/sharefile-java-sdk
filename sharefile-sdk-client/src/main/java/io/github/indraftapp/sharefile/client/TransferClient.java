@@ -6,7 +6,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.indraftapp.sharefile.client.config.ShareFileConfig;
 import io.github.indraftapp.sharefile.client.http.HttpTransport;
-import io.github.indraftapp.sharefile.client.internal.ShareFileHttpClient;
 import io.github.indraftapp.sharefile.client.retry.RetryConfig;
 import io.github.indraftapp.sharefile.client.spi.MetricsProvider;
 import io.github.indraftapp.sharefile.core.exception.ShareFileChunkUploadException;
@@ -747,7 +746,7 @@ public final class TransferClient {
         if (uploadResponse.result() != null) {
           jsonResult = uploadResponse.result();
         }
-        tracker.markChunkCompleted(chunkLength);
+        tracker.markChunkFinished();
       } catch (IOException e) {
         throw new ShareFileUploadException(
             "Streamed upload failed for " + fileName,
@@ -1517,6 +1516,11 @@ public final class TransferClient {
     void markChunkCompleted(long committedBytes) {
       chunksCompleted.incrementAndGet();
       update(bytesTransferred.addAndGet(committedBytes), progress.get().getState(), true);
+    }
+
+    void markChunkFinished() {
+      chunksCompleted.incrementAndGet();
+      update(bytesTransferred.get(), progress.get().getState(), true);
     }
 
     void complete() {

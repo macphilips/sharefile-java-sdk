@@ -2084,7 +2084,7 @@ public class ShareFileProperties {
     public static class Auth {
         private String clientId;
         private String clientSecret;
-        private GrantType grantType = GrantType.PASSWORD;
+        private GrantType grantType = GrantType.AUTHORIZATION_CODE;
         private String username;
         private String password;
         private String code;
@@ -2155,9 +2155,8 @@ sharefile:
   auth:
     client-id: ${SHAREFILE_CLIENT_ID}
     client-secret: ${SHAREFILE_CLIENT_SECRET}
-    grant-type: password
-    username: ${SHAREFILE_USERNAME}
-    password: ${SHAREFILE_PASSWORD}
+    grant-type: authorization_code
+    code: ${SHAREFILE_AUTH_CODE}
   http:
     connect-timeout: 10s
     read-timeout: 30s

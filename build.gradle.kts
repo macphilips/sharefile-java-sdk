@@ -198,14 +198,18 @@ val coverageProjects =
         project(":sharefile-spring-boot-starter")
     )
 
+val verificationProjects =
+    coverageProjects + project(":sharefile-sdk-test")
+
 tasks.register("test") {
     group = LifecycleBasePlugin.VERIFICATION_GROUP
     description = "Runs tests for all code-bearing modules."
-    dependsOn(coverageProjects.map { "${it.path}:test" })
+    dependsOn(verificationProjects.map { "${it.path}:test" })
 }
 
 tasks.named("check") {
     dependsOn(coverageProjects.map { "${it.path}:check" })
+    dependsOn(":sharefile-sdk-test:check")
     dependsOn("jacocoTestReport")
 }
 

@@ -8,11 +8,17 @@ val jreleaserStagingRepository = rootProject.layout.buildDirectory.dir("staging-
 group = rootProject.group
 version = rootProject.version
 
+val jacksonVersion = providers.gradleProperty("jacksonVersion").get()
+val slf4jVersion = providers.gradleProperty("slf4jVersion").get()
+
 dependencies {
     constraints {
         api(project(":sharefile-sdk-core"))
         api(project(":sharefile-sdk-client"))
         api(project(":sharefile-spring-boot-starter"))
+        api("com.fasterxml.jackson.core:jackson-databind:$jacksonVersion")
+        api("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:$jacksonVersion")
+        api("org.slf4j:slf4j-api:$slf4jVersion")
     }
 }
 
@@ -33,7 +39,7 @@ publishing {
                 developers {
                     developer {
                         id.set("macphilips")
-                        name.set("Titilope Morolari")
+                        name.set("Titilope Philips")
                     }
                 }
                 scm {

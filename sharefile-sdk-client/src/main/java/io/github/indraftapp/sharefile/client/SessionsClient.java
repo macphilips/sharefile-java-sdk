@@ -1,6 +1,5 @@
 package io.github.indraftapp.sharefile.client;
 
-import io.github.indraftapp.sharefile.client.internal.ShareFileHttpClient;
 import io.github.indraftapp.sharefile.core.model.Session;
 import io.github.indraftapp.sharefile.core.odata.ODataQuery;
 import java.util.Objects;

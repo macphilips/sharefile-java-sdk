@@ -16,7 +16,7 @@ class ShareFilePropertiesTest {
 
     assertThat(properties.getApiControlPlane()).isEqualTo("sharefile.com");
     assertThat(properties.getAuth().getGrantType())
-        .isEqualTo(io.github.indraftapp.sharefile.core.model.enums.GrantType.PASSWORD);
+        .isEqualTo(io.github.indraftapp.sharefile.core.model.enums.GrantType.AUTHORIZATION_CODE);
     assertThat(properties.getAuth().getToken().getRefreshBufferSeconds()).isEqualTo(300);
     assertThat(properties.getHttp().getConnectTimeout()).isEqualTo(Duration.ofSeconds(10));
     assertThat(properties.getHttp().getReadTimeout()).isEqualTo(Duration.ofSeconds(30));

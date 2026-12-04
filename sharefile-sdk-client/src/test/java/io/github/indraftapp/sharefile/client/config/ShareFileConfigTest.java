@@ -85,4 +85,40 @@ class ShareFileConfigTest {
     assertThatThrownBy(() -> ShareFileConfig.builder().connectTimeout(null))
         .isInstanceOf(NullPointerException.class);
   }
+
+  @Test
+  void subdomainRejectsValuesThatChangeTheHost() {
+    assertThatThrownBy(() -> ShareFileConfig.builder().subdomain("evil.com"))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> ShareFileConfig.builder().subdomain("mycompany/path"))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> ShareFileConfig.builder().subdomain("user@mycompany"))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> ShareFileConfig.builder().subdomain("mycompany?x=1"))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void apiControlPlaneRejectsValuesThatChangeTheHost() {
+    assertThatThrownBy(
+            () -> ShareFileConfig.builder().subdomain("acme").apiControlPlane("https://evil.com"))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(
+            () ->
+                ShareFileConfig.builder().subdomain("acme").apiControlPlane("sharefile.com/oauth"))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(
+            () -> ShareFileConfig.builder().subdomain("acme").apiControlPlane("evil.com#fragment"))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void hyphenatedSubdomainAndMultiLabelControlPlaneAreAccepted() {
+    var config =
+        ShareFileConfig.builder().subdomain("my-company").apiControlPlane("sharefile.eu").build();
+
+    assertThat(config.getBaseUrl()).isEqualTo("https://my-company.sf-api.com/sf/v3");
+    assertThat(config.getTokenEndpointUrl())
+        .isEqualTo("https://my-company.sharefile.eu/oauth/token");
+  }
 }

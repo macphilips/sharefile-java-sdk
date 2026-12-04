@@ -15,7 +15,7 @@ public final class LogSanitizer {
           "(?i)(\"(?:authorization|password|client_secret|access_token|refresh_token)\"\\s*:\\s*\")([^\"]*)(\")");
   private static final Pattern FORM_SECRET_PATTERN =
       Pattern.compile(
-          "(?i)(^|&)(authorization|password|client_secret|access_token|refresh_token)=([^&]*)");
+          "(?i)(^|&)(authorization|password|client_secret|access_token|refresh_token|code)=([^&]*)");
 
   private LogSanitizer() {}
 

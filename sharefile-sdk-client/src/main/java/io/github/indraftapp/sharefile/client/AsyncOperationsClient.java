@@ -1,7 +1,6 @@
 package io.github.indraftapp.sharefile.client;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import io.github.indraftapp.sharefile.client.internal.ShareFileHttpClient;
 import io.github.indraftapp.sharefile.core.exception.ShareFileTimeoutException;
 import io.github.indraftapp.sharefile.core.model.AsyncOperation;
 import io.github.indraftapp.sharefile.core.model.ODataFeed;

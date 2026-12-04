@@ -1,11 +1,16 @@
 package io.github.indraftapp.sharefile.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.indraftapp.sharefile.client.auth.InMemoryTokenStore;
 import io.github.indraftapp.sharefile.client.spi.CredentialProvider;
 import io.github.indraftapp.sharefile.client.spi.Credentials;
+import io.github.indraftapp.sharefile.core.model.OAuthToken;
+import java.time.Instant;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
@@ -40,7 +45,7 @@ class ShareFileClientBuilderTest {
   }
 
   @Test
-  void dynamicCredentialProviderRemainsLazyDuringBuild() {
+  void credentialProviderIsResolvedOnceAtBuild() {
     AtomicInteger calls = new AtomicInteger();
     CredentialProvider provider =
         () -> {
@@ -58,7 +63,55 @@ class ShareFileClientBuilderTest {
             .httpTransport(new ClientTestSupport.TestTransport())
             .build()) {
       assertNotNull(client);
-      assertEquals(0, calls.get());
+      assertEquals(1, calls.get());
+    }
+  }
+
+  @Test
+  void expiredStoredTokenRefreshesWithoutCallingCredentialProviderAgain() {
+    AtomicInteger calls = new AtomicInteger();
+    CredentialProvider provider =
+        () -> {
+          calls.incrementAndGet();
+          return Credentials.builder()
+              .clientCredentials("client-id", "client-secret")
+              .passwordGrant("user@example.com", "pass123")
+              .build();
+        };
+    InMemoryTokenStore tokenStore = new InMemoryTokenStore();
+    OAuthToken expired = new OAuthToken();
+    expired.setAccessToken("expired-access");
+    expired.setRefreshToken("refresh-1");
+    expired.setExpiresAt(Instant.now().minusSeconds(30));
+    tokenStore.save(expired);
+
+    ClientTestSupport.TestTransport transport = new ClientTestSupport.TestTransport();
+    transport.enqueueJsonResponse(
+        200,
+        """
+        {"access_token":"new-access","refresh_token":"new-refresh","expires_in":3600}
+        """);
+    transport.enqueueJsonResponse(
+        200,
+        """
+        {"Subdomain":"testco"}
+        """);
+
+    try (ShareFileClient client =
+        ShareFileClient.builder()
+            .subdomain("testco")
+            .credentialProvider(provider)
+            .tokenStore(tokenStore)
+            .httpTransport(transport)
+            .build()) {
+      assertEquals(1, calls.get());
+      assertEquals("testco", client.accounts().get().getSubdomain());
+      assertEquals(1, calls.get());
+      String refreshBody = transport.requests.get(0).body();
+      assertTrue(refreshBody.contains("grant_type=refresh_token"));
+      assertTrue(refreshBody.contains("client_id=client-id"));
+      assertTrue(refreshBody.contains("client_secret=client-secret"));
+      assertFalse(refreshBody.contains("username="));
     }
   }
 

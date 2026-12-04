@@ -2,6 +2,7 @@ package io.github.indraftapp.sharefile.client.config;
 
 import java.time.Duration;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 /**
  * Configuration for the ShareFile SDK client.
@@ -19,6 +20,9 @@ import java.util.Objects;
 public final class ShareFileConfig {
 
   private static final String DEFAULT_API_CONTROL_PLANE = "sharefile.com";
+  private static final Pattern DNS_LABEL =
+      Pattern.compile("[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?");
+  private static final int MAX_HOSTNAME_LENGTH = 253;
   private static final Duration DEFAULT_CONNECT_TIMEOUT = Duration.ofSeconds(10);
   private static final Duration DEFAULT_READ_TIMEOUT = Duration.ofSeconds(30);
   private static final Duration DEFAULT_UPLOAD_TIMEOUT = Duration.ofSeconds(300);
@@ -35,8 +39,8 @@ public final class ShareFileConfig {
   private final String baseUrl;
 
   private ShareFileConfig(Builder builder) {
-    this.subdomain = Objects.requireNonNull(builder.subdomain, "subdomain must not be null");
-    this.apiControlPlane = builder.apiControlPlane;
+    this.subdomain = requireSubdomain(builder.subdomain);
+    this.apiControlPlane = requireHostname(builder.apiControlPlane, "apiControlPlane");
     this.connectTimeout = builder.connectTimeout;
     this.readTimeout = builder.readTimeout;
     this.uploadTimeout = builder.uploadTimeout;
@@ -108,7 +112,7 @@ public final class ShareFileConfig {
      * @return this builder
      */
     public Builder subdomain(String subdomain) {
-      this.subdomain = Objects.requireNonNull(subdomain, "subdomain must not be null");
+      this.subdomain = requireSubdomain(subdomain);
       return this;
     }
 
@@ -119,8 +123,7 @@ public final class ShareFileConfig {
      * @return this builder
      */
     public Builder apiControlPlane(String apiControlPlane) {
-      this.apiControlPlane =
-          Objects.requireNonNull(apiControlPlane, "apiControlPlane must not be null");
+      this.apiControlPlane = requireHostname(apiControlPlane, "apiControlPlane");
       return this;
     }
 
@@ -193,5 +196,32 @@ public final class ShareFileConfig {
     public ShareFileConfig build() {
       return new ShareFileConfig(this);
     }
+  }
+
+  private static String requireSubdomain(String subdomain) {
+    String value = Objects.requireNonNull(subdomain, "subdomain must not be null");
+    if (!DNS_LABEL.matcher(value).matches()) {
+      throw new IllegalArgumentException(
+          "subdomain must be a single DNS label without a scheme, path, or reserved characters");
+    }
+    return value;
+  }
+
+  private static String requireHostname(String hostname, String name) {
+    String value = Objects.requireNonNull(hostname, name + " must not be null");
+    if (value.length() > MAX_HOSTNAME_LENGTH || value.endsWith(".")) {
+      throw new IllegalArgumentException(name + " must be a hostname");
+    }
+    String[] labels = value.split("\\.", -1);
+    if (labels.length == 0) {
+      throw new IllegalArgumentException(name + " must be a hostname");
+    }
+    for (String label : labels) {
+      if (!DNS_LABEL.matcher(label).matches()) {
+        throw new IllegalArgumentException(
+            name + " must be a hostname without a scheme, path, or reserved characters");
+      }
+    }
+    return value;
   }
 }

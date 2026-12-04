@@ -6,6 +6,7 @@ import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.InvalidKeyException;
+import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
 import java.util.LinkedHashMap;
@@ -61,9 +62,21 @@ final class HmacValidator {
     String decodedReceived = URLDecoder.decode(receivedHmac, StandardCharsets.UTF_8);
     String decodedExpected = URLDecoder.decode(expectedHmac, StandardCharsets.UTF_8);
 
-    if (!decodedReceived.equals(decodedExpected)) {
+    byte[] receivedMac = decodeMac(decodedReceived);
+    byte[] expectedMac = decodeMac(decodedExpected);
+    if (receivedMac == null
+        || expectedMac == null
+        || !MessageDigest.isEqual(receivedMac, expectedMac)) {
       throw new HmacValidationException(
           "HMAC validation failed: redirect URI signature does not match");
+    }
+  }
+
+  private static byte[] decodeMac(String value) {
+    try {
+      return Base64.getDecoder().decode(value);
+    } catch (IllegalArgumentException e) {
+      return null;
     }
   }
 

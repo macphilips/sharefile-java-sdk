@@ -19,23 +19,39 @@ import org.springframework.web.client.RestClient;
  * Spring {@link RestClient}-backed {@link HttpTransport}.
  *
  * <p>This adapter delegates request execution to Spring's HTTP stack so Boot applications inherit
- * interceptors, observations, and request-factory behavior configured on the provided
- * {@link RestClient}. Per-request full-stream timeout enforcement remains the responsibility of the
- * underlying Spring client/request factory.
+ * interceptors and observations configured on the provided {@link RestClient}. When constructed
+ * with a {@link ShareFileClientHttpRequestFactory}, each call uses that request's timeout and the
+ * factory's non-following HTTP client.
  */
 public final class RestClientHttpTransport implements HttpTransport {
 
   private static final int BODY_CHUNK_SIZE = 8192;
 
   private final RestClient restClient;
+  private final ShareFileClientHttpRequestFactory requestFactory;
 
   public RestClientHttpTransport(RestClient restClient) {
+    this(restClient, null);
+  }
+
+  /**
+   * Creates a transport that applies per-request timeouts through the ShareFile request factory.
+   *
+   * @param restClient Spring client that uses {@code requestFactory}
+   * @param requestFactory factory installed on the client, or null for an external factory
+   */
+  public RestClientHttpTransport(
+      RestClient restClient, ShareFileClientHttpRequestFactory requestFactory) {
     this.restClient = Objects.requireNonNull(restClient, "restClient must not be null");
+    this.requestFactory = requestFactory;
   }
 
   @Override
   public HttpResponse execute(HttpRequest request) throws ShareFileNetworkException {
     Objects.requireNonNull(request, "request must not be null");
+    if (requestFactory != null) {
+      requestFactory.beginRequest(request.timeout());
+    }
     try {
       RestClient.RequestBodySpec requestSpec =
           restClient.method(HttpMethod.valueOf(request.method())).uri(request.uri());
@@ -59,9 +75,11 @@ public final class RestClientHttpTransport implements HttpTransport {
           (clientRequest, clientResponse) -> new RestClientResponse(clientResponse), false);
     } catch (RuntimeException e) {
       throw new ShareFileNetworkException(
-          "%s %s failed: %s"
-              .formatted(request.method(), request.uri(), safeMessage(e)),
-          e);
+          "%s %s failed: %s".formatted(request.method(), request.uri(), safeMessage(e)), e);
+    } finally {
+      if (requestFactory != null) {
+        requestFactory.endRequest();
+      }
     }
   }
 
