@@ -11,6 +11,9 @@ import lombok.Setter;
 @Setter
 public class ChunkResult {
 
+  /** Creates an empty ChunkResult instance. */
+  public ChunkResult() {}
+
   @JsonProperty("ChunkNumber")
   private Integer chunkNumber;
 

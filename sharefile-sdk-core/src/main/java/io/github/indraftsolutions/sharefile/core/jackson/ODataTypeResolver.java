@@ -40,6 +40,9 @@ import java.util.Optional;
  */
 public final class ODataTypeResolver extends TypeIdResolverBase {
 
+  /** Creates a resolver for ShareFile OData entity types. */
+  public ODataTypeResolver() {}
+
   private static final Map<String, Class<? extends ODataEntity>> TYPES_BY_ID =
       new LinkedHashMap<>();
   private static final Map<Class<?>, String> IDS_BY_TYPE = new LinkedHashMap<>();
@@ -70,6 +73,12 @@ public final class ODataTypeResolver extends TypeIdResolverBase {
     register(Zone.class, "ShareFile.Api.Models.Zone");
   }
 
+  /**
+   * Looks up the entity class associated with an OData type identifier.
+   *
+   * @param typeId OData type identifier
+   * @return the known entity class, or an empty optional for an unknown type
+   */
   public static Optional<Class<? extends ODataEntity>> resolveEntityType(String typeId) {
     return Optional.ofNullable(TYPES_BY_ID.get(normalize(typeId)));
   }

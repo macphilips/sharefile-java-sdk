@@ -9,6 +9,9 @@ import lombok.Setter;
 @Setter
 public class AccountUser extends User {
 
+  /** Creates an empty AccountUser instance. */
+  public AccountUser() {}
+
   @JsonProperty("StorageQuotaLimitGB")
   private Integer storageQuotaLimitGB;
 

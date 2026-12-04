@@ -9,6 +9,9 @@ import lombok.Setter;
 @Setter
 public class AsyncOperation extends ODataEntity {
 
+  /** Creates an empty AsyncOperation instance. */
+  public AsyncOperation() {}
+
   @JsonProperty("State")
   private String state;
 

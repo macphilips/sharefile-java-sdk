@@ -12,6 +12,9 @@ import lombok.Setter;
 @Setter
 public class Share extends ODataEntity {
 
+  /** Creates an empty Share instance. */
+  public Share() {}
+
   @JsonProperty("ShareType")
   private ShareType shareType;
 

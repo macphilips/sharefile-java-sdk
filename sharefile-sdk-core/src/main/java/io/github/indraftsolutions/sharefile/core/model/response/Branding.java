@@ -10,6 +10,9 @@ import java.util.Map;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Branding {
 
+  /** Creates an empty Branding instance. */
+  public Branding() {}
+
   private final Map<String, Object> properties = new HashMap<>();
 
   /**

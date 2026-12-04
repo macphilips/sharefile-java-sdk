@@ -7,8 +7,15 @@ import lombok.Getter;
 @Getter
 public class ShareFileAsyncOperationException extends ShareFileException {
 
+  /** The asynchronous operation that failed. */
   private final AsyncOperation asyncOperation;
 
+  /**
+   * Creates a ShareFileAsyncOperationException with the supplied failure details.
+   *
+   * @param message description of the failure
+   * @param asyncOperation asynchronous operation that failed
+   */
   public ShareFileAsyncOperationException(String message, AsyncOperation asyncOperation) {
     super(message);
     this.asyncOperation = asyncOperation;

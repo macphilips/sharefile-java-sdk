@@ -10,6 +10,9 @@ import lombok.Setter;
 @Setter
 public class Favorite extends ODataEntity {
 
+  /** Creates an empty Favorite instance. */
+  public Favorite() {}
+
   @JsonProperty("Item")
   private Item item;
 

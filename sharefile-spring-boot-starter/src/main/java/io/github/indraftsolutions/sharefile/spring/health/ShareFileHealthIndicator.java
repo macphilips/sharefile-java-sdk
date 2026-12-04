@@ -17,6 +17,11 @@ public final class ShareFileHealthIndicator implements HealthIndicator {
 
     private final ShareFileClient client;
 
+    /**
+     * Creates a ShareFileHealthIndicator with the supplied configuration.
+     *
+     * @param client SDK client
+     */
     public ShareFileHealthIndicator(ShareFileClient client) {
         this.client = Objects.requireNonNull(client, "client must not be null");
     }

@@ -11,6 +11,9 @@ import lombok.Setter;
 @Setter
 public class SSOAccountProvider {
 
+  /** Creates an empty SSOAccountProvider instance. */
+  public SSOAccountProvider() {}
+
   @JsonProperty("LogoutUrl")
   private String logoutUrl;
 

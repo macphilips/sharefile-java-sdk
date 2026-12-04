@@ -89,6 +89,7 @@ public final class TokenManager implements AutoCloseable {
    * @param transport raw HTTP transport (no auth headers)
    * @param tokenStore token persistence backend
    * @param objectMapper Jackson ObjectMapper for parsing token responses
+   * @param initialToken initial token, or {@code null} to load the token store
    */
   public TokenManager(
       ShareFileConfig config,
@@ -112,6 +113,17 @@ public final class TokenManager implements AutoCloseable {
         null);
   }
 
+  /**
+   * Creates a TokenManager with the supplied configuration.
+   *
+   * @param config SDK configuration
+   * @param clientId OAuth client ID
+   * @param clientSecret OAuth client secret
+   * @param credentialProvider provider used for full authentication
+   * @param transport HTTP transport
+   * @param tokenStore token persistence backend
+   * @param objectMapper JSON mapper
+   */
   public TokenManager(
       ShareFileConfig config,
       String clientId,
@@ -131,6 +143,18 @@ public final class TokenManager implements AutoCloseable {
         MetricsProvider.noop());
   }
 
+  /**
+   * Creates a TokenManager with the supplied configuration.
+   *
+   * @param config SDK configuration
+   * @param clientId OAuth client ID
+   * @param clientSecret OAuth client secret
+   * @param credentialProvider provider used for full authentication
+   * @param transport HTTP transport
+   * @param tokenStore token persistence backend
+   * @param objectMapper JSON mapper
+   * @param metrics metrics recorder
+   */
   public TokenManager(
       ShareFileConfig config,
       String clientId,
@@ -153,6 +177,15 @@ public final class TokenManager implements AutoCloseable {
         null);
   }
 
+  /**
+   * Creates a TokenManager with the supplied configuration.
+   *
+   * @param config SDK configuration
+   * @param credentialProvider provider used for full authentication
+   * @param transport HTTP transport
+   * @param tokenStore token persistence backend
+   * @param objectMapper JSON mapper
+   */
   public TokenManager(
       ShareFileConfig config,
       CredentialProvider credentialProvider,
@@ -172,6 +205,16 @@ public final class TokenManager implements AutoCloseable {
         null);
   }
 
+  /**
+   * Creates a TokenManager with the supplied configuration.
+   *
+   * @param config SDK configuration
+   * @param credentialProvider provider used for full authentication
+   * @param transport HTTP transport
+   * @param tokenStore token persistence backend
+   * @param objectMapper JSON mapper
+   * @param metrics metrics recorder
+   */
   public TokenManager(
       ShareFileConfig config,
       CredentialProvider credentialProvider,
@@ -192,6 +235,16 @@ public final class TokenManager implements AutoCloseable {
         null);
   }
 
+  /**
+   * Creates a TokenManager with the supplied configuration.
+   *
+   * @param config SDK configuration
+   * @param credentialProvider provider used for full authentication
+   * @param transport HTTP transport
+   * @param tokenStore token persistence backend
+   * @param objectMapper JSON mapper
+   * @param initialToken initial token, or {@code null} to load the token store
+   */
   public TokenManager(
       ShareFileConfig config,
       CredentialProvider credentialProvider,
@@ -212,6 +265,19 @@ public final class TokenManager implements AutoCloseable {
         null);
   }
 
+  /**
+   * Creates a TokenManager with the supplied configuration.
+   *
+   * @param config SDK configuration
+   * @param clientId OAuth client ID
+   * @param clientSecret OAuth client secret
+   * @param credentialProvider provider used for full authentication
+   * @param transport HTTP transport
+   * @param tokenStore token persistence backend
+   * @param objectMapper JSON mapper
+   * @param metrics metrics recorder
+   * @param initialToken initial token, or {@code null} to load the token store
+   */
   public TokenManager(
       ShareFileConfig config,
       String clientId,
@@ -235,6 +301,17 @@ public final class TokenManager implements AutoCloseable {
         null);
   }
 
+  /**
+   * Creates a TokenManager with the supplied configuration.
+   *
+   * @param config SDK configuration
+   * @param credentialProvider provider used for full authentication
+   * @param transport HTTP transport
+   * @param tokenStore token persistence backend
+   * @param objectMapper JSON mapper
+   * @param metrics metrics recorder
+   * @param initialToken initial token, or {@code null} to load the token store
+   */
   public TokenManager(
       ShareFileConfig config,
       CredentialProvider credentialProvider,
@@ -261,6 +338,15 @@ public final class TokenManager implements AutoCloseable {
    *
    * @param initialCredentials credentials already resolved at client build, or null. Used once for
    *     the first full authentication and discarded when a refresh fails.
+   * @param config SDK configuration
+   * @param clientId OAuth client ID
+   * @param clientSecret OAuth client secret
+   * @param credentialProvider provider used for full authentication
+   * @param transport HTTP transport
+   * @param tokenStore token persistence backend
+   * @param objectMapper JSON mapper
+   * @param metrics metrics recorder
+   * @param initialToken initial token, or {@code null} to load the token store
    */
   public TokenManager(
       ShareFileConfig config,
@@ -444,7 +530,11 @@ public final class TokenManager implements AutoCloseable {
     }
   }
 
-  /** Returns the remaining lifetime of the current access token in whole seconds. */
+  /**
+   * Returns the remaining lifetime of the current access token in whole seconds.
+   *
+   * @return remaining token lifetime in seconds, or zero when unavailable or expired
+   */
   public long getSecondsUntilExpiry() {
     tokenLock.readLock().lock();
     try {

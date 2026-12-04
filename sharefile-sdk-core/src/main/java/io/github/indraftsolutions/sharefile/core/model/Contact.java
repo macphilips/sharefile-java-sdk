@@ -9,6 +9,9 @@ import lombok.Setter;
 @Setter
 public class Contact extends ODataEntity {
 
+  /** Creates an empty Contact instance. */
+  public Contact() {}
+
   @JsonProperty("Email")
   private String email;
 

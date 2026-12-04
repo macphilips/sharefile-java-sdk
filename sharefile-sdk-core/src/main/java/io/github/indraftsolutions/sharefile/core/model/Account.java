@@ -12,6 +12,9 @@ import lombok.Setter;
 @Setter
 public class Account extends ODataEntity {
 
+  /** Creates an empty Account instance. */
+  public Account() {}
+
   @JsonProperty("Subdomain")
   private String subdomain;
 

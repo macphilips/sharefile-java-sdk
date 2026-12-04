@@ -12,6 +12,9 @@ import lombok.Setter;
 @Setter
 public class AccessControlBulkResult {
 
+  /** Creates an empty AccessControlBulkResult instance. */
+  public AccessControlBulkResult() {}
+
   @JsonProperty("Succeeded")
   private Integer succeeded;
 

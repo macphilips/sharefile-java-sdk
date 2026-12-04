@@ -12,6 +12,9 @@ import lombok.Setter;
 @Setter
 public class Redirection {
 
+  /** Creates an empty Redirection instance. */
+  public Redirection() {}
+
   @JsonProperty("Uri")
   private String uri;
 

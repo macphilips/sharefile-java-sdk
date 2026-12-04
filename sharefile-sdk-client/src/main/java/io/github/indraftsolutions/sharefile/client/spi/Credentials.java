@@ -18,6 +18,14 @@ import java.util.Objects;
  * <p>{@code clientId} and {@code clientSecret} are always required. Grant-type-specific fields
  * ({@code username}/{@code password} for PASSWORD, {@code authorizationCode} for
  * AUTHORIZATION_CODE) are validated at build time.
+ *
+ * @param clientId OAuth client ID
+ * @param clientSecret OAuth client secret
+ * @param grantType OAuth grant type
+ * @param username ShareFile username for the password grant
+ * @param password password for the password grant
+ * @param authorizationCode authorization code, or {@code null} for another grant
+ * @param authorizationCodeRedirectUri signed authorization redirect URI, or {@code null}
  */
 public record Credentials(
     String clientId,
@@ -51,7 +59,11 @@ public record Credentials(
     }
   }
 
-  /** Creates a new builder for {@link Credentials}. */
+  /**
+   * Creates a new builder for {@link Credentials}.
+   *
+   * @return a new builder
+   */
   public static Builder builder() {
     return new Builder();
   }

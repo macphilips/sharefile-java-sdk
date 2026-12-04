@@ -11,6 +11,9 @@ import lombok.Setter;
 @Setter
 public class ItemInfo {
 
+  /** Creates an empty ItemInfo instance. */
+  public ItemInfo() {}
+
   @JsonProperty("HasVroot")
   private Boolean hasVroot;
 

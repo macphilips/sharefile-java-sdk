@@ -11,6 +11,9 @@ import lombok.Setter;
 @Setter
 public class LinkCreateRequest {
 
+  /** Creates an empty LinkCreateRequest instance. */
+  public LinkCreateRequest() {}
+
   @JsonProperty("Name")
   private String name;
 

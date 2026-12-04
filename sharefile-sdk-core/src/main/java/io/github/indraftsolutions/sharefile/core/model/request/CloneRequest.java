@@ -12,6 +12,9 @@ import lombok.Setter;
 @Setter
 public class CloneRequest {
 
+  /** Creates an empty CloneRequest instance. */
+  public CloneRequest() {}
+
   @JsonProperty("FolderId")
   private String folderId;
 

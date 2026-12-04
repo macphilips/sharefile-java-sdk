@@ -14,6 +14,9 @@ import lombok.ToString;
 @ToString
 public class UploadSpecification {
 
+  /** Creates an empty UploadSpecification instance. */
+  public UploadSpecification() {}
+
   @JsonProperty("Method")
   private UploadMethod method;
 

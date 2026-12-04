@@ -15,6 +15,9 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 public final class InMemoryTokenStore implements TokenStore {
 
+  /** Creates an empty in-memory token store. */
+  public InMemoryTokenStore() {}
+
   private final AtomicReference<OAuthToken> tokenRef = new AtomicReference<>();
 
   @Override

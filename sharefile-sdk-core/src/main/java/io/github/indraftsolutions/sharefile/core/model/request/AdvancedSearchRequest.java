@@ -11,6 +11,9 @@ import lombok.Setter;
 @Setter
 public class AdvancedSearchRequest {
 
+  /** Creates an empty AdvancedSearchRequest instance. */
+  public AdvancedSearchRequest() {}
+
   @JsonProperty("Query")
   private String query;
 

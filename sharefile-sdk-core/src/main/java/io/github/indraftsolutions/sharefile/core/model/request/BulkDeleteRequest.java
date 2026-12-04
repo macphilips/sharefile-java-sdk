@@ -12,6 +12,9 @@ import lombok.Setter;
 @Setter
 public class BulkDeleteRequest {
 
+  /** Creates an empty BulkDeleteRequest instance. */
+  public BulkDeleteRequest() {}
+
   @JsonProperty("ItemIds")
   private List<String> itemIds;
 

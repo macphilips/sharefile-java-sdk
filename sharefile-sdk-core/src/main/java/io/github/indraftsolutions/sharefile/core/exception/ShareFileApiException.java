@@ -6,13 +6,34 @@ import lombok.Getter;
 @Getter
 public class ShareFileApiException extends ShareFileException {
 
+  /** The HTTP response status code. */
   private final int httpStatus;
+
+  /** The ShareFile error code. */
   private final String errorCode;
+
+  /** The ShareFile error description. */
   private final String errorMessage;
+
+  /** The request correlation ID. */
   private final String requestId;
+
+  /** The HTTP request method. */
   private final String requestMethod;
+
+  /** The HTTP request URI. */
   private final String requestUri;
 
+  /**
+   * Creates a ShareFileApiException with the supplied failure details.
+   *
+   * @param httpStatus HTTP response status code
+   * @param errorCode ShareFile error code
+   * @param errorMessage ShareFile error description
+   * @param requestId request correlation ID
+   * @param requestMethod HTTP request method
+   * @param requestUri HTTP request URI
+   */
   public ShareFileApiException(
       int httpStatus,
       String errorCode,
@@ -31,6 +52,17 @@ public class ShareFileApiException extends ShareFileException {
     this.requestUri = requestUri;
   }
 
+  /**
+   * Creates a ShareFileApiException with the supplied failure details.
+   *
+   * @param httpStatus HTTP response status code
+   * @param errorCode ShareFile error code
+   * @param errorMessage ShareFile error description
+   * @param requestId request correlation ID
+   * @param requestMethod HTTP request method
+   * @param requestUri HTTP request URI
+   * @param cause underlying cause
+   */
   public ShareFileApiException(
       int httpStatus,
       String errorCode,

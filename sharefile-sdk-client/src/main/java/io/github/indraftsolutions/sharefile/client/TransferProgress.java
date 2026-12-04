@@ -15,6 +15,16 @@ public final class TransferProgress {
   private final int chunksCompleted;
   private final int totalChunks;
 
+  /**
+   * Creates a TransferProgress with the supplied configuration.
+   *
+   * @param bytesTransferred number of bytes transferred
+   * @param totalBytes total transfer size in bytes
+   * @param elapsed elapsed transfer time
+   * @param state current transfer state
+   * @param chunksCompleted number of completed chunks
+   * @param totalChunks total number of chunks
+   */
   public TransferProgress(
       long bytesTransferred,
       long totalBytes,
@@ -30,14 +40,29 @@ public final class TransferProgress {
     this.totalChunks = Math.max(0, totalChunks);
   }
 
+  /**
+   * Returns the bytes transferred.
+   *
+   * @return the bytes transferred
+   */
   public long getBytesTransferred() {
     return bytesTransferred;
   }
 
+  /**
+   * Returns the total bytes.
+   *
+   * @return the total bytes
+   */
   public long getTotalBytes() {
     return totalBytes;
   }
 
+  /**
+   * Returns the percent complete.
+   *
+   * @return completion percentage from 0 to 100, or zero when the total is unknown
+   */
   public double getPercentComplete() {
     if (totalBytes <= 0L) {
       return 0.0d;
@@ -45,10 +70,20 @@ public final class TransferProgress {
     return Math.min(100.0d, (bytesTransferred * 100.0d) / totalBytes);
   }
 
+  /**
+   * Returns the elapsed.
+   *
+   * @return the elapsed
+   */
   public Duration getElapsed() {
     return elapsed;
   }
 
+  /**
+   * Returns the bytes per second.
+   *
+   * @return the average transfer rate, or an empty optional when unavailable
+   */
   public OptionalDouble getBytesPerSecond() {
     if (elapsed.isZero() || elapsed.isNegative()) {
       return OptionalDouble.empty();
@@ -60,6 +95,11 @@ public final class TransferProgress {
     return OptionalDouble.of(bytesTransferred / seconds);
   }
 
+  /**
+   * Returns the estimated time remaining.
+   *
+   * @return the remaining duration estimate, or an empty optional when unavailable
+   */
   public Optional<Duration> getEstimatedTimeRemaining() {
     if (bytesTransferred <= 0L || totalBytes <= bytesTransferred) {
       return Optional.empty();
@@ -73,14 +113,29 @@ public final class TransferProgress {
     return Optional.of(Duration.ofNanos(Math.max(0L, nanos)));
   }
 
+  /**
+   * Returns the state.
+   *
+   * @return the state
+   */
   public TransferState getState() {
     return state;
   }
 
+  /**
+   * Returns the chunks completed.
+   *
+   * @return the chunks completed
+   */
   public int getChunksCompleted() {
     return chunksCompleted;
   }
 
+  /**
+   * Returns the total chunks.
+   *
+   * @return the total chunks
+   */
   public int getTotalChunks() {
     return totalChunks;
   }

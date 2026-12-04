@@ -30,6 +30,11 @@ public final class RestClientHttpTransport implements HttpTransport {
   private final RestClient restClient;
   private final ShareFileClientHttpRequestFactory requestFactory;
 
+  /**
+   * Creates a RestClientHttpTransport with the supplied configuration.
+   *
+   * @param restClient Spring HTTP client
+   */
   public RestClientHttpTransport(RestClient restClient) {
     this(restClient, null);
   }

@@ -10,6 +10,9 @@ import java.util.Map;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class UserSecurity {
 
+  /** Creates an empty UserSecurity instance. */
+  public UserSecurity() {}
+
   private final Map<String, Object> properties = new HashMap<>();
 
   /**

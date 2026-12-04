@@ -13,6 +13,9 @@ import lombok.Setter;
 @Setter
 public class SearchResults {
 
+  /** Creates an empty SearchResults instance. */
+  public SearchResults() {}
+
   @JsonProperty("Results")
   private List<Item> results;
 

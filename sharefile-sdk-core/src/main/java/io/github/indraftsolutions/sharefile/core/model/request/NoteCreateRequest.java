@@ -11,6 +11,9 @@ import lombok.Setter;
 @Setter
 public class NoteCreateRequest {
 
+  /** Creates an empty NoteCreateRequest instance. */
+  public NoteCreateRequest() {}
+
   @JsonProperty("Name")
   private String name;
 

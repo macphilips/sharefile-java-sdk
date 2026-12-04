@@ -42,36 +42,74 @@ public final class RetryConfig {
     this.retryOnConnectionFailure = builder.retryOnConnectionFailure;
   }
 
-  /** Returns a RetryConfig with default values. */
+  /**
+   * Returns a RetryConfig with default values.
+   *
+   * @return the default retry configuration
+   */
   public static RetryConfig defaults() {
     return builder().build();
   }
 
-  /** Creates a new builder. */
+  /**
+   * Creates a new builder.
+   *
+   * @return a new builder
+   */
   public static Builder builder() {
     return new Builder();
   }
 
+  /**
+   * Returns the max retries.
+   *
+   * @return the max retries
+   */
   public int getMaxRetries() {
     return maxRetries;
   }
 
+  /**
+   * Returns the initial backoff.
+   *
+   * @return the initial backoff
+   */
   public Duration getInitialBackoff() {
     return initialBackoff;
   }
 
+  /**
+   * Returns the backoff multiplier.
+   *
+   * @return the backoff multiplier
+   */
   public double getBackoffMultiplier() {
     return backoffMultiplier;
   }
 
+  /**
+   * Returns the jitter factor.
+   *
+   * @return the jitter factor
+   */
   public double getJitterFactor() {
     return jitterFactor;
   }
 
+  /**
+   * Returns the retryable statuses.
+   *
+   * @return the retryable statuses
+   */
   public Set<Integer> getRetryableStatuses() {
     return retryableStatuses;
   }
 
+  /**
+   * Returns whether retry on connection failure is enabled.
+   *
+   * @return the retry on connection failure
+   */
   public boolean isRetryOnConnectionFailure() {
     return retryOnConnectionFailure;
   }
@@ -87,6 +125,12 @@ public final class RetryConfig {
 
     private Builder() {}
 
+    /**
+     * Sets the max retries.
+     *
+     * @param maxRetries max retries
+     * @return this builder
+     */
     public Builder maxRetries(int maxRetries) {
       if (maxRetries < 0) {
         throw new IllegalArgumentException("maxRetries must be >= 0");
@@ -95,11 +139,23 @@ public final class RetryConfig {
       return this;
     }
 
+    /**
+     * Sets the initial backoff.
+     *
+     * @param initialBackoff initial backoff
+     * @return this builder
+     */
     public Builder initialBackoff(Duration initialBackoff) {
       this.initialBackoff = Objects.requireNonNull(initialBackoff);
       return this;
     }
 
+    /**
+     * Sets the backoff multiplier.
+     *
+     * @param backoffMultiplier backoff multiplier
+     * @return this builder
+     */
     public Builder backoffMultiplier(double backoffMultiplier) {
       if (backoffMultiplier < 1.0) {
         throw new IllegalArgumentException("backoffMultiplier must be >= 1.0");
@@ -108,6 +164,12 @@ public final class RetryConfig {
       return this;
     }
 
+    /**
+     * Sets the jitter factor.
+     *
+     * @param jitterFactor jitter factor
+     * @return this builder
+     */
     public Builder jitterFactor(double jitterFactor) {
       if (jitterFactor < 0.0 || jitterFactor > 1.0) {
         throw new IllegalArgumentException("jitterFactor must be between 0.0 and 1.0");
@@ -116,16 +178,33 @@ public final class RetryConfig {
       return this;
     }
 
+    /**
+     * Sets the retryable statuses.
+     *
+     * @param retryableStatuses retryable statuses
+     * @return this builder
+     */
     public Builder retryableStatuses(Set<Integer> retryableStatuses) {
       this.retryableStatuses = Objects.requireNonNull(retryableStatuses);
       return this;
     }
 
+    /**
+     * Sets the retry on connection failure.
+     *
+     * @param retryOnConnectionFailure retry on connection failure
+     * @return this builder
+     */
     public Builder retryOnConnectionFailure(boolean retryOnConnectionFailure) {
       this.retryOnConnectionFailure = retryOnConnectionFailure;
       return this;
     }
 
+    /**
+     * Builds the configured RetryConfig.
+     *
+     * @return the configured instance
+     */
     public RetryConfig build() {
       return new RetryConfig(this);
     }

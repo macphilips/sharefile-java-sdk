@@ -8,10 +8,21 @@ package io.github.indraftsolutions.sharefile.core.exception;
  */
 public class HmacValidationException extends ShareFileAuthenticationException {
 
+  /**
+   * Creates a HmacValidationException with the supplied failure details.
+   *
+   * @param message description of the failure
+   */
   public HmacValidationException(String message) {
     super(message);
   }
 
+  /**
+   * Creates a HmacValidationException with the supplied failure details.
+   *
+   * @param message description of the failure
+   * @param cause underlying cause
+   */
   public HmacValidationException(String message, Throwable cause) {
     super(message, cause);
   }

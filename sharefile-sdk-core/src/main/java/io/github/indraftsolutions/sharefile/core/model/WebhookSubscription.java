@@ -11,6 +11,9 @@ import lombok.Setter;
 @Setter
 public class WebhookSubscription extends ODataEntity {
 
+  /** Creates an empty WebhookSubscription instance. */
+  public WebhookSubscription() {}
+
   @JsonProperty("SubscriptionContext")
   private SubscriptionContext subscriptionContext;
 

@@ -12,6 +12,9 @@ import lombok.Setter;
 @Setter
 public class Folder extends Item {
 
+  /** Creates an empty Folder instance. */
+  public Folder() {}
+
   @JsonProperty("FileCount")
   private Integer fileCount;
 

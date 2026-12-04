@@ -13,6 +13,9 @@ import lombok.ToString;
 @ToString
 public class UploadResult {
 
+  /** Creates an empty UploadResult instance. */
+  public UploadResult() {}
+
   @JsonProperty("ItemId")
   private String itemId;
 

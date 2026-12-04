@@ -9,6 +9,9 @@ import lombok.Setter;
 @Setter
 public class Device extends ODataEntity {
 
+  /** Creates an empty Device instance. */
+  public Device() {}
+
   @JsonProperty("DeviceName")
   private String deviceName;
 

@@ -198,6 +198,14 @@ public final class TransferClient {
         new AtomicBoolean(false));
   }
 
+  /**
+   * Streams a file to a share through upload negotiation, data transfer, and finalization.
+   *
+   * @param shareId destination share ID
+   * @param file source file
+   * @param options transfer options, or {@code null} for defaults
+   * @return the finalized upload result
+   */
   public UploadResult uploadToShare(String shareId, Path file, UploadOptions options) {
     Objects.requireNonNull(file, "file must not be null");
     UploadOptions resolvedOptions = options == null ? UploadOptions.defaults() : options;
@@ -325,6 +333,14 @@ public final class TransferClient {
         cancellationCallback(resolvedOptions.getCallback(), cancellationCallbackInvoked));
   }
 
+  /**
+   * Starts a share upload on the configured executor, exposing progress and cancellation.
+   *
+   * @param shareId destination share ID
+   * @param file source file
+   * @param options transfer options, or {@code null} for defaults
+   * @return a handle for progress, cancellation, and completion
+   */
   public UploadHandle uploadToShareAsync(String shareId, Path file, UploadOptions options) {
     Objects.requireNonNull(file, "file must not be null");
     UploadOptions resolvedOptions = options == null ? UploadOptions.defaults() : options;
@@ -356,12 +372,28 @@ public final class TransferClient {
         cancellationCallback(resolvedOptions.getCallback(), cancellationCallbackInvoked));
   }
 
+  /**
+   * Resolves a storage URL and streams the download to a file without forwarding the API bearer
+   * token.
+   *
+   * @param itemId item ID
+   * @param target destination file
+   * @param options transfer options, or {@code null} for defaults
+   */
   public void download(String itemId, Path target, DownloadOptions options) {
     DownloadOptions resolvedOptions = options == null ? DownloadOptions.defaults() : options;
     ProgressTracker tracker = new ProgressTracker(0L, resolvedOptions.getProgressListener());
     downloadInternal(itemId, target, resolvedOptions, tracker, new AtomicBoolean(false));
   }
 
+  /**
+   * Opens a storage download stream without forwarding the API bearer token; the caller must close
+   * it.
+   *
+   * @param itemId item ID
+   * @param options transfer options, or {@code null} for defaults
+   * @return the download stream; the caller must close it
+   */
   public InputStream downloadStream(String itemId, DownloadOptions options) {
     DownloadOptions resolvedOptions = options == null ? DownloadOptions.defaults() : options;
     DownloadSpecification specification = resolveDownloadUrl(itemId, resolvedOptions);
@@ -389,10 +421,25 @@ public final class TransferClient {
     };
   }
 
+  /**
+   * Resolves the temporary storage URL using the API with automatic redirects disabled.
+   *
+   * @param itemId item ID
+   * @return the download specification containing a temporary storage URL
+   */
   public DownloadSpecification resolveDownloadUrl(String itemId) {
     return resolveDownloadUrl(itemId, DownloadOptions.defaults());
   }
 
+  /**
+   * Resolves a bulk download URL and streams the selected items to a file without API bearer
+   * credentials.
+   *
+   * @param parentId parent folder ID
+   * @param itemIds IDs of items to include in the download
+   * @param target destination file
+   * @param options transfer options, or {@code null} for defaults
+   */
   public void bulkDownload(
       String parentId, List<String> itemIds, Path target, DownloadOptions options) {
     DownloadOptions resolvedOptions = options == null ? DownloadOptions.defaults() : options;
@@ -412,6 +459,14 @@ public final class TransferClient {
         new AtomicBoolean(false));
   }
 
+  /**
+   * Starts a streamed download on the configured executor, exposing progress and cancellation.
+   *
+   * @param itemId item ID
+   * @param target destination file
+   * @param options transfer options, or {@code null} for defaults
+   * @return a handle for progress, cancellation, and completion
+   */
   public DownloadHandle downloadAsync(String itemId, Path target, DownloadOptions options) {
     DownloadOptions resolvedOptions = options == null ? DownloadOptions.defaults() : options;
     AtomicBoolean cancelled = new AtomicBoolean(false);

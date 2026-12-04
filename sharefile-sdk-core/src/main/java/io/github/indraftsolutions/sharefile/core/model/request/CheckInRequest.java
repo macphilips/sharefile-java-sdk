@@ -11,6 +11,9 @@ import lombok.Setter;
 @Setter
 public class CheckInRequest {
 
+  /** Creates an empty CheckInRequest instance. */
+  public CheckInRequest() {}
+
   @JsonProperty("Comment")
   private String comment;
 }

@@ -11,6 +11,9 @@ import lombok.Setter;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public abstract class ODataEntity {
 
+  /** Creates an empty ODataEntity instance. */
+  public ODataEntity() {}
+
   @JsonProperty("odata.metadata")
   private String metadata;
 

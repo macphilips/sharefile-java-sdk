@@ -13,6 +13,9 @@ import lombok.Setter;
 @Setter
 public class UploadRequestParams {
 
+  /** Creates an empty UploadRequestParams instance. */
+  public UploadRequestParams() {}
+
   @JsonProperty("Method")
   private UploadMethod method;
 

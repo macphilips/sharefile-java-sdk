@@ -9,6 +9,9 @@ import lombok.Setter;
 @Setter
 public class ShareAlias extends ODataEntity {
 
+  /** Creates an empty ShareAlias instance. */
+  public ShareAlias() {}
+
   @JsonProperty("Email")
   private String email;
 

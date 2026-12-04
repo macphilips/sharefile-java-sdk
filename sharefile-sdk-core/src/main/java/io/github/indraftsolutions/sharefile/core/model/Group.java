@@ -10,6 +10,9 @@ import lombok.Setter;
 @Setter
 public class Group extends ODataEntity {
 
+  /** Creates an empty Group instance. */
+  public Group() {}
+
   @JsonProperty("Name")
   private String name;
 

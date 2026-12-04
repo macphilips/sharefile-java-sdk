@@ -20,6 +20,7 @@ import io.github.indraftsolutions.sharefile.core.model.ODataFeed;
 public final class ShareFileModule extends SimpleModule {
   private static final long serialVersionUID = 1L;
 
+  /** Creates a ShareFileModule with the supplied configuration. */
   @SuppressWarnings({"unchecked", "rawtypes"})
   public ShareFileModule() {
     addDeserializer(ODataEntity.class, new ODataEntityDeserializer());

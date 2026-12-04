@@ -45,12 +45,20 @@ public final class ODataQuery {
     this.skip = builder.skip;
   }
 
-  /** Creates a new builder. */
+  /**
+   * Creates a new builder.
+   *
+   * @return a new builder
+   */
   public static Builder builder() {
     return new Builder();
   }
 
-  /** Returns an empty query with no parameters set. */
+  /**
+   * Returns an empty query with no parameters set.
+   *
+   * @return an empty query
+   */
   public static ODataQuery empty() {
     return new Builder().build();
   }
@@ -86,7 +94,11 @@ public final class ODataQuery {
     return Collections.unmodifiableMap(params);
   }
 
-  /** Returns {@code true} if no query parameters are set. */
+  /**
+   * Returns {@code true} if no query parameters are set.
+   *
+   * @return {@code true} when no query parameters are set
+   */
   public boolean isEmpty() {
     return select == null
         && expand == null
@@ -256,7 +268,11 @@ public final class ODataQuery {
       return this;
     }
 
-    /** Builds an immutable {@link ODataQuery}. */
+    /**
+     * Builds an immutable {@link ODataQuery}.
+     *
+     * @return the configured instance
+     */
     public ODataQuery build() {
       return new ODataQuery(this);
     }

@@ -11,6 +11,9 @@ import lombok.Setter;
 @Setter
 public class DownloadSpecification {
 
+  /** Creates an empty DownloadSpecification instance. */
+  public DownloadSpecification() {}
+
   @JsonProperty("DownloadUrl")
   private String downloadUrl;
 

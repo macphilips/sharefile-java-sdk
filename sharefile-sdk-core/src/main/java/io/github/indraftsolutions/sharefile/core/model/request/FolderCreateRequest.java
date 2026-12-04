@@ -11,6 +11,9 @@ import lombok.Setter;
 @Setter
 public class FolderCreateRequest {
 
+  /** Creates an empty FolderCreateRequest instance. */
+  public FolderCreateRequest() {}
+
   @JsonProperty("Name")
   private String name;
 

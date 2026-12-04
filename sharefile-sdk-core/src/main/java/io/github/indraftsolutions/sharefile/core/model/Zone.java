@@ -10,6 +10,9 @@ import lombok.Setter;
 @Setter
 public class Zone extends ODataEntity {
 
+  /** Creates an empty Zone instance. */
+  public Zone() {}
+
   @JsonProperty("Name")
   private String name;
 

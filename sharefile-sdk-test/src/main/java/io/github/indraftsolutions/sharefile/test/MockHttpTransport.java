@@ -21,30 +21,72 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 public final class MockHttpTransport implements HttpTransport {
 
+  /** Creates a mock transport with no queued responses or recorded requests. */
+  public MockHttpTransport() {}
+
   private final List<RecordedRequest> requests = new CopyOnWriteArrayList<>();
   private final List<MockResponse> responses = Collections.synchronizedList(new ArrayList<>());
   private volatile ShareFileNetworkException connectionException;
 
+  /**
+   * Queues a UTF-8 JSON response for the next transport execution.
+   *
+   * @param statusCode HTTP response status code
+   * @param body response body
+   */
   public void enqueueJsonResponse(int statusCode, String body) {
     enqueueJsonResponse(statusCode, body, Map.of());
   }
 
+  /**
+   * Queues a UTF-8 JSON response for the next transport execution.
+   *
+   * @param statusCode HTTP response status code
+   * @param body response body
+   * @param headers HTTP headers
+   */
   public void enqueueJsonResponse(int statusCode, String body, Map<String, List<String>> headers) {
     enqueueResponse(statusCode, body.getBytes(StandardCharsets.UTF_8), headers);
   }
 
+  /**
+   * Queues a byte-array response for the next transport execution.
+   *
+   * @param statusCode HTTP response status code
+   * @param body response body
+   */
   public void enqueueResponse(int statusCode, byte[] body) {
     enqueueResponse(statusCode, body, Map.of());
   }
 
+  /**
+   * Queues a byte-array response for the next transport execution.
+   *
+   * @param statusCode HTTP response status code
+   * @param body response body
+   * @param headers HTTP headers
+   */
   public void enqueueResponse(int statusCode, byte[] body, Map<String, List<String>> headers) {
     responses.add(new MockResponse(statusCode, Objects.requireNonNull(body), Map.copyOf(headers)));
   }
 
+  /**
+   * Buffers and closes a response stream for later mock execution.
+   *
+   * @param statusCode HTTP response status code
+   * @param bodyStream response stream, consumed and closed by this method
+   */
   public void enqueueStreamResponse(int statusCode, InputStream bodyStream) {
     enqueueStreamResponse(statusCode, bodyStream, Map.of());
   }
 
+  /**
+   * Buffers and closes a response stream for later mock execution.
+   *
+   * @param statusCode HTTP response status code
+   * @param bodyStream response stream, consumed and closed by this method
+   * @param headers HTTP headers
+   */
   public void enqueueStreamResponse(
       int statusCode, InputStream bodyStream, Map<String, List<String>> headers) {
     try (InputStream stream = Objects.requireNonNull(bodyStream, "bodyStream must not be null")) {
@@ -54,22 +96,47 @@ public final class MockHttpTransport implements HttpTransport {
     }
   }
 
+  /**
+   * Queues a response without a body.
+   *
+   * @param statusCode HTTP response status code
+   */
   public void enqueueBodylessResponse(int statusCode) {
     enqueueResponse(statusCode, new byte[0]);
   }
 
+  /**
+   * Returns the requests.
+   *
+   * @return an immutable snapshot of executed requests
+   */
   public List<RecordedRequest> getRequests() {
     return List.copyOf(requests);
   }
 
+  /**
+   * Returns the last request.
+   *
+   * @return the most recently executed request
+   */
   public RecordedRequest getLastRequest() {
     return requests.get(requests.size() - 1);
   }
 
+  /**
+   * Returns the number of queued responses not yet consumed.
+   *
+   * @return the number of queued responses
+   */
   public int pendingResponses() {
     return responses.size();
   }
 
+  /**
+   * Sets the connection exception.
+   *
+   * @param exception failure to throw on execution, or {@code null} to clear it
+   */
   public void setConnectionException(ShareFileNetworkException exception) {
     this.connectionException = exception;
   }
@@ -141,6 +208,16 @@ public final class MockHttpTransport implements HttpTransport {
     }
   }
 
+  /**
+   * Records the HTTP request observed by the mock transport.
+   *
+   * @param uri uri
+   * @param method method
+   * @param body request body decoded as UTF-8
+   * @param bodyBytes raw request body
+   * @param headers HTTP headers
+   * @param timeout request timeout
+   */
   public record RecordedRequest(
       URI uri,
       String method,

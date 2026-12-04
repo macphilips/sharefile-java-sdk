@@ -49,45 +49,92 @@ public final class ShareFileConfig {
     this.baseUrl = "https://%s.sf-api.com/sf/v3".formatted(subdomain);
   }
 
-  /** Creates a new builder. */
+  /**
+   * Creates a new builder.
+   *
+   * @return a new builder
+   */
   public static Builder builder() {
     return new Builder();
   }
 
+  /**
+   * Returns the subdomain.
+   *
+   * @return the subdomain
+   */
   public String getSubdomain() {
     return subdomain;
   }
 
+  /**
+   * Returns the API control plane.
+   *
+   * @return the API control plane
+   */
   public String getApiControlPlane() {
     return apiControlPlane;
   }
 
+  /**
+   * Returns the connect timeout.
+   *
+   * @return the connect timeout
+   */
   public Duration getConnectTimeout() {
     return connectTimeout;
   }
 
+  /**
+   * Returns the read timeout.
+   *
+   * @return the read timeout
+   */
   public Duration getReadTimeout() {
     return readTimeout;
   }
 
+  /**
+   * Returns the upload timeout.
+   *
+   * @return the upload timeout
+   */
   public Duration getUploadTimeout() {
     return uploadTimeout;
   }
 
+  /**
+   * Returns the download timeout.
+   *
+   * @return the download timeout
+   */
   public Duration getDownloadTimeout() {
     return downloadTimeout;
   }
 
+  /**
+   * Returns the token refresh buffer.
+   *
+   * @return the token refresh buffer
+   */
   public Duration getTokenRefreshBuffer() {
     return tokenRefreshBuffer;
   }
 
-  /** Returns the computed base API URL, e.g. {@code https://mycompany.sf-api.com/sf/v3}. */
+  /**
+   * Returns the computed base API URL, e.g. {@code https://mycompany.sf-api.com/sf/v3}.
+   *
+   * @return the API base URL
+   */
   public String getBaseUrl() {
     return baseUrl;
   }
 
-  /** Returns the token endpoint URL, e.g. {@code https://mycompany.sharefile.com/oauth/token}. */
+  /**
+   * Returns the token endpoint URL, e.g. {@code https://mycompany.sharefile.com/oauth/token}.
+   *
+   * @return the OAuth token endpoint URL
+   */
   public String getTokenEndpointUrl() {
     return "https://%s.%s/oauth/token".formatted(subdomain, apiControlPlane);
   }
@@ -192,6 +239,7 @@ public final class ShareFileConfig {
      * Builds an immutable {@link ShareFileConfig}.
      *
      * @throws NullPointerException if subdomain has not been set
+     * @return the configured instance
      */
     public ShareFileConfig build() {
       return new ShareFileConfig(this);

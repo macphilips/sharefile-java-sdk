@@ -19,6 +19,11 @@ public final class MicrometerMetricsProvider implements MetricsProvider {
   private final MeterRegistry registry;
   private final ConcurrentMap<GaugeKey, AtomicReference<Double>> gauges = new ConcurrentHashMap<>();
 
+  /**
+   * Creates a MicrometerMetricsProvider with the supplied configuration.
+   *
+   * @param registry Micrometer registry to receive SDK metrics
+   */
   public MicrometerMetricsProvider(MeterRegistry registry) {
     this.registry = Objects.requireNonNull(registry, "registry must not be null");
   }

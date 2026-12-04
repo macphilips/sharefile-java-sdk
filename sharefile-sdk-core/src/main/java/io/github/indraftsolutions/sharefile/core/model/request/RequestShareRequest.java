@@ -15,6 +15,9 @@ import lombok.Setter;
 @Setter
 public class RequestShareRequest {
 
+  /** Creates an empty RequestShareRequest instance. */
+  public RequestShareRequest() {}
+
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
   private List<String> recipients;
@@ -47,11 +50,21 @@ public class RequestShareRequest {
   @JsonProperty("SendInterval")
   private Integer sendInterval;
 
+  /**
+   * Returns the share type.
+   *
+   * @return the share type
+   */
   @JsonProperty("ShareType")
   public String getShareType() {
     return "Request";
   }
 
+  /**
+   * Returns the parent.
+   *
+   * @return the parent
+   */
   @JsonProperty("Parent")
   public ParentReference getParent() {
     if (folderID == null || folderID.isBlank()) {
@@ -60,6 +73,11 @@ public class RequestShareRequest {
     return new ParentReference(folderID);
   }
 
+  /**
+   * Returns the serialized recipients.
+   *
+   * @return the serialized recipients
+   */
   @JsonProperty("Recipients")
   public List<ShareRecipient> getSerializedRecipients() {
     if (recipients == null) {
@@ -68,24 +86,48 @@ public class RequestShareRequest {
     return recipients.stream().map(ShareRecipient::fromEmail).toList();
   }
 
+  /**
+   * Returns the folder id.
+   *
+   * @return the folder id
+   */
   @JsonIgnore
   public String getFolderID() {
     return folderID;
   }
 
+  /**
+   * Sets the folder id.
+   *
+   * @param folderID folder id
+   */
   public void setFolderID(String folderID) {
     this.folderID = folderID;
   }
 
+  /**
+   * Returns the recipients.
+   *
+   * @return the recipients
+   */
   @JsonIgnore
   public List<String> getRecipients() {
     return recipients;
   }
 
+  /**
+   * Sets the recipients.
+   *
+   * @param recipients recipients
+   */
   public void setRecipients(List<String> recipients) {
     this.recipients = recipients;
   }
 
-  /** Minimal parent reference shape required by request-share creation. */
+  /**
+   * Minimal parent reference shape required by request-share creation.
+   *
+   * @param id referenced entity ID
+   */
   public record ParentReference(@JsonProperty("Id") String id) {}
 }

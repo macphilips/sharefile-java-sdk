@@ -15,6 +15,9 @@ import lombok.Setter;
 @Setter
 public class SendShareRequest {
 
+  /** Creates an empty SendShareRequest instance. */
+  public SendShareRequest() {}
+
   @Getter(AccessLevel.NONE)
   @Setter(AccessLevel.NONE)
   private List<String> items;
@@ -44,11 +47,21 @@ public class SendShareRequest {
   @JsonProperty("MaxDownloads")
   private Integer maxDownloads;
 
+  /**
+   * Returns the share type.
+   *
+   * @return the share type
+   */
   @JsonProperty("ShareType")
   public String getShareType() {
     return "Send";
   }
 
+  /**
+   * Returns the serialized items.
+   *
+   * @return the serialized items
+   */
   @JsonProperty("Items")
   public List<ItemReference> getSerializedItems() {
     if (items == null) {
@@ -57,6 +70,11 @@ public class SendShareRequest {
     return items.stream().map(ItemReference::new).toList();
   }
 
+  /**
+   * Returns the serialized recipients.
+   *
+   * @return the serialized recipients
+   */
   @JsonProperty("Recipients")
   public List<ShareRecipient> getSerializedRecipients() {
     if (recipients == null) {
@@ -65,24 +83,48 @@ public class SendShareRequest {
     return recipients.stream().map(ShareRecipient::fromEmail).toList();
   }
 
+  /**
+   * Returns the items.
+   *
+   * @return the item list
+   */
   @JsonIgnore
   public List<String> getItems() {
     return items;
   }
 
+  /**
+   * Sets the items.
+   *
+   * @param items items
+   */
   public void setItems(List<String> items) {
     this.items = items;
   }
 
+  /**
+   * Returns the recipients.
+   *
+   * @return the recipients
+   */
   @JsonIgnore
   public List<String> getRecipients() {
     return recipients;
   }
 
+  /**
+   * Sets the recipients.
+   *
+   * @param recipients recipients
+   */
   public void setRecipients(List<String> recipients) {
     this.recipients = recipients;
   }
 
-  /** Minimal item reference shape required by the send-share API. */
+  /**
+   * Minimal item reference shape required by the send-share API.
+   *
+   * @param id referenced entity ID
+   */
   public record ItemReference(@JsonProperty("Id") String id) {}
 }

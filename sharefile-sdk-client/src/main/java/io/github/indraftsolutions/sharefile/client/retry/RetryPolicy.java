@@ -35,12 +35,20 @@ public final class RetryPolicy {
     return new RetryPolicy(true, maxRetries);
   }
 
-  /** Returns {@code true} if non-idempotent requests should be retried. */
+  /**
+   * Returns {@code true} if non-idempotent requests should be retried.
+   *
+   * @return {@code true} when retries are explicitly enabled for non-idempotent methods
+   */
   public boolean isRetryNonIdempotent() {
     return retryNonIdempotent;
   }
 
-  /** Returns the max retries override, or -1 if the engine's default should be used. */
+  /**
+   * Returns the max retries override, or -1 if the engine's default should be used.
+   *
+   * @return the retry limit, or -1 to use the global configuration
+   */
   public int getMaxRetries() {
     return maxRetries;
   }

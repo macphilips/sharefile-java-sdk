@@ -22,6 +22,10 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Item extends ODataEntity {
+
+  /** Creates an empty Item instance. */
+  public Item() {}
+
   private static final Set<String> KNOWN_PREVIEW_STATUSES =
       Set.of("None", "Available", "Unavailable", "CanDocThumb");
 
@@ -127,6 +131,14 @@ public class Item extends ODataEntity {
   @JsonProperty("SemanticPath")
   private String semanticPath;
 
+  /**
+   * Normalizes the preview status returned by ShareFile.
+   *
+   * <p>Preserves null, trims whitespace, maps an empty value to {@code None}, and maps unrecognized
+   * values to {@code Unknown}.
+   *
+   * @param previewStatus preview status
+   */
   public void setPreviewStatus(String previewStatus) {
     if (previewStatus == null) {
       this.previewStatus = null;

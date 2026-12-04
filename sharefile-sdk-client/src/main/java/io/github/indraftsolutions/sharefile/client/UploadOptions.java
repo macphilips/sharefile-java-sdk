@@ -40,10 +40,20 @@ public final class UploadOptions {
     this.batchLast = builder.batchLast;
   }
 
+  /**
+   * Returns options with SDK defaults.
+   *
+   * @return options with SDK defaults
+   */
   public static UploadOptions defaults() {
     return builder().build();
   }
 
+  /**
+   * Creates a builder with the default configuration.
+   *
+   * @return a new builder
+   */
   public static Builder builder() {
     return new Builder();
   }
@@ -67,76 +77,165 @@ public final class UploadOptions {
 
     private Builder() {}
 
+    /**
+     * Sets the method.
+     *
+     * @param method method
+     * @return this builder
+     */
     public Builder method(UploadMethod method) {
       this.method = method;
       return this;
     }
 
+    /**
+     * Sets the thread count.
+     *
+     * @param threadCount thread count
+     * @return this builder
+     */
     public Builder threadCount(int threadCount) {
       this.threadCount = threadCount;
       return this;
     }
 
+    /**
+     * Sets the chunk size bytes.
+     *
+     * @param chunkSizeBytes chunk size bytes
+     * @return this builder
+     */
     public Builder chunkSizeBytes(int chunkSizeBytes) {
       this.chunkSizeBytes = chunkSizeBytes;
       return this;
     }
 
+    /**
+     * Sets the overwrite.
+     *
+     * @param overwrite overwrite
+     * @return this builder
+     */
     public Builder overwrite(boolean overwrite) {
       this.overwrite = overwrite;
       return this;
     }
 
+    /**
+     * Sets the notify users.
+     *
+     * @param notifyUsers notify users
+     * @return this builder
+     */
     public Builder notifyUsers(boolean notifyUsers) {
       this.notifyUsers = notifyUsers;
       return this;
     }
 
+    /**
+     * Sets the auto resume.
+     *
+     * @param autoResume auto resume
+     * @return this builder
+     */
     public Builder autoResume(boolean autoResume) {
       this.autoResume = autoResume;
       return this;
     }
 
+    /**
+     * Sets the max resume attempts.
+     *
+     * @param maxResumeAttempts max resume attempts
+     * @return this builder
+     */
     public Builder maxResumeAttempts(int maxResumeAttempts) {
       this.maxResumeAttempts = maxResumeAttempts;
       return this;
     }
 
+    /**
+     * Sets the client created date.
+     *
+     * @param clientCreatedDate client created date
+     * @return this builder
+     */
     public Builder clientCreatedDate(Instant clientCreatedDate) {
       this.clientCreatedDate = clientCreatedDate;
       return this;
     }
 
+    /**
+     * Sets the client modified date.
+     *
+     * @param clientModifiedDate client modified date
+     * @return this builder
+     */
     public Builder clientModifiedDate(Instant clientModifiedDate) {
       this.clientModifiedDate = clientModifiedDate;
       return this;
     }
 
+    /**
+     * Sets the expiration days.
+     *
+     * @param expirationDays expiration days
+     * @return this builder
+     */
     public Builder expirationDays(Integer expirationDays) {
       this.expirationDays = expirationDays;
       return this;
     }
 
+    /**
+     * Sets the progress listener.
+     *
+     * @param progressListener listener for transfer byte counts, or {@code null}
+     * @return this builder
+     */
     public Builder progressListener(TransferProgressListener progressListener) {
       this.progressListener = progressListener;
       return this;
     }
 
+    /**
+     * Sets the callback.
+     *
+     * @param callback upload lifecycle callback, or {@code null}
+     * @return this builder
+     */
     public Builder callback(UploadCallback callback) {
       this.callback = callback;
       return this;
     }
 
+    /**
+     * Sets the batch id.
+     *
+     * @param batchId batch id
+     * @return this builder
+     */
     public Builder batchId(String batchId) {
       this.batchId = batchId;
       return this;
     }
 
+    /**
+     * Sets the batch last.
+     *
+     * @param batchLast batch last
+     * @return this builder
+     */
     public Builder batchLast(boolean batchLast) {
       this.batchLast = batchLast;
       return this;
     }
 
+    /**
+     * Builds the configured UploadOptions.
+     *
+     * @return the configured instance
+     */
     public UploadOptions build() {
       return new UploadOptions(this);
     }

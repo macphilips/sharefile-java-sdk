@@ -10,6 +10,9 @@ import java.util.Map;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class UserPreferences {
 
+  /** Creates an empty UserPreferences instance. */
+  public UserPreferences() {}
+
   private final Map<String, Object> properties = new HashMap<>();
 
   /**

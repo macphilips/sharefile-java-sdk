@@ -9,6 +9,9 @@ import lombok.Setter;
 @Setter
 public class AccessControl extends ODataEntity {
 
+  /** Creates an empty AccessControl instance. */
+  public AccessControl() {}
+
   @JsonProperty("Principal")
   private ODataEntity principal;
 

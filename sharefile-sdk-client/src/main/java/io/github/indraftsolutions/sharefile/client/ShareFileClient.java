@@ -70,7 +70,11 @@ public final class ShareFileClient implements AutoCloseable {
     this.ownsTransport = ownsTransport;
   }
 
-  /** Creates a new fluent builder for {@link ShareFileClient}. */
+  /**
+   * Creates a new fluent builder for {@link ShareFileClient}.
+   *
+   * @return a new builder
+   */
   public static ShareFileClientBuilder builder() {
     return new ShareFileClientBuilder();
   }

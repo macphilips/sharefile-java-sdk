@@ -11,6 +11,9 @@ import lombok.Setter;
 @Setter
 public class SubscriptionContext {
 
+  /** Creates an empty SubscriptionContext instance. */
+  public SubscriptionContext() {}
+
   @JsonProperty("ResourceType")
   private String resourceType;
 

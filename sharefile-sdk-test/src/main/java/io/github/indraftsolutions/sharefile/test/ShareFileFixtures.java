@@ -17,10 +17,22 @@ public final class ShareFileFixtures {
 
   private ShareFileFixtures() {}
 
+  /**
+   * Reads a UTF-8 fixture from the classpath.
+   *
+   * @param fixturePath classpath path of the fixture
+   * @return the fixture text
+   */
   public static String readString(String fixturePath) {
     return new String(readBytes(fixturePath), StandardCharsets.UTF_8);
   }
 
+  /**
+   * Reads fixture bytes from the classpath.
+   *
+   * @param fixturePath classpath path of the fixture
+   * @return the fixture bytes
+   */
   public static byte[] readBytes(String fixturePath) {
     try (InputStream stream = openFixture(fixturePath)) {
       return stream.readAllBytes();
@@ -29,6 +41,12 @@ public final class ShareFileFixtures {
     }
   }
 
+  /**
+   * Parses a classpath JSON fixture.
+   *
+   * @param fixturePath classpath path of the fixture
+   * @return the parsed JSON tree
+   */
   public static JsonNode readJsonNode(String fixturePath) {
     try (InputStream stream = openFixture(fixturePath)) {
       return MAPPER.readTree(stream);
@@ -37,6 +55,14 @@ public final class ShareFileFixtures {
     }
   }
 
+  /**
+   * Deserializes a classpath JSON fixture into the requested type.
+   *
+   * @param <T> result type
+   * @param fixturePath classpath path of the fixture
+   * @param type target type
+   * @return the deserialized fixture
+   */
   public static <T> T readValue(String fixturePath, Class<T> type) {
     try (InputStream stream = openFixture(fixturePath)) {
       return MAPPER.readValue(stream, type);
@@ -45,6 +71,14 @@ public final class ShareFileFixtures {
     }
   }
 
+  /**
+   * Deserializes a classpath JSON fixture into the requested type.
+   *
+   * @param <T> result type
+   * @param fixturePath classpath path of the fixture
+   * @param type target type
+   * @return the deserialized fixture
+   */
   public static <T> T readValue(String fixturePath, TypeReference<T> type) {
     try (InputStream stream = openFixture(fixturePath)) {
       return MAPPER.readValue(stream, type);

@@ -13,6 +13,9 @@ import lombok.Setter;
 @Setter
 public class AdvancedSearchResults {
 
+  /** Creates an empty AdvancedSearchResults instance. */
+  public AdvancedSearchResults() {}
+
   @JsonProperty("Results")
   private List<Item> results;
 

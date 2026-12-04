@@ -31,6 +31,18 @@ import org.springframework.web.client.RestClient;
 @EnableConfigurationProperties(ShareFileProperties.class)
 public class ShareFileAutoConfiguration {
 
+  /**
+   * Creates the ShareFile auto-configuration.
+   */
+  public ShareFileAutoConfiguration() {}
+
+
+  /**
+   * Creates the managed executor used for asynchronous transfers.
+   *
+   * @param properties bound ShareFile configuration properties
+   * @return the managed transfer executor
+   */
   @Bean(name = "shareFileTransferExecutor", destroyMethod = "shutdown")
   @ConditionalOnMissingBean(name = "shareFileTransferExecutor")
   public ExecutorService shareFileTransferExecutor(ShareFileProperties properties) {
@@ -48,6 +60,16 @@ public class ShareFileAutoConfiguration {
         });
   }
 
+  /**
+   * Creates the SDK client, using a custom credential provider when available.
+   *
+   * @param properties bound ShareFile configuration properties
+   * @param credentialProvider provider used for full authentication
+   * @param meterRegistry optional Micrometer registry
+   * @param restClientBuilder optional Spring HTTP client builder
+   * @param transferExecutor executor for asynchronous transfers
+   * @return the configured SDK client
+   */
   @Bean
   @ConditionalOnMissingBean
   public ShareFileClient shareFileClient(
@@ -100,6 +122,12 @@ public class ShareFileAutoConfiguration {
     return builder.build();
   }
 
+  /**
+   * Creates the Actuator health indicator backed by the SDK client.
+   *
+   * @param client SDK client
+   * @return the SDK health indicator
+   */
   @Bean
   @ConditionalOnClass(HealthIndicator.class)
   @ConditionalOnBean(ShareFileClient.class)

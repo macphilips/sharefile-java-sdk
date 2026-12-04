@@ -35,13 +35,25 @@ public interface HttpTransport {
   /** An HTTP request with optional streaming body support. */
   interface HttpRequest {
 
-    /** The HTTP method (GET, POST, PUT, PATCH, DELETE). */
+    /**
+     * The HTTP method (GET, POST, PUT, PATCH, DELETE).
+     *
+     * @return the HTTP method
+     */
     String method();
 
-    /** The target URI. */
+    /**
+     * The target URI.
+     *
+     * @return the request URI
+     */
     URI uri();
 
-    /** Request headers. Implementations should treat this map as read-only. */
+    /**
+     * Request headers. Implementations should treat this map as read-only.
+     *
+     * @return the HTTP headers
+     */
     Map<String, String> headers();
 
     /**
@@ -64,6 +76,8 @@ public interface HttpTransport {
     /**
      * The request timeout. This is the total time allowed for the request to complete, including
      * reading the response.
+     *
+     * @return the request timeout
      */
     Duration timeout();
   }
@@ -75,12 +89,18 @@ public interface HttpTransport {
    */
   interface HttpResponse extends AutoCloseable {
 
-    /** The HTTP status code. */
+    /**
+     * The HTTP status code.
+     *
+     * @return the HTTP response status
+     */
     int statusCode();
 
     /**
      * Response headers. Header names are case-insensitive per HTTP spec; implementations should
      * normalize to lowercase.
+     *
+     * @return the HTTP headers
      */
     Map<String, List<String>> headers();
 
@@ -90,6 +110,8 @@ public interface HttpTransport {
      *
      * <p>For file downloads, consume this stream directly to avoid buffering the entire response in
      * memory.
+     *
+     * @return the response body stream
      */
     InputStream bodyStream();
 

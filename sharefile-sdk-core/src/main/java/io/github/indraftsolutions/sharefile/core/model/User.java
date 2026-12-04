@@ -23,6 +23,9 @@ import lombok.Setter;
 @Setter
 public class User extends ODataEntity {
 
+  /** Creates an empty User instance. */
+  public User() {}
+
   @JsonProperty("Email")
   private String email;
 

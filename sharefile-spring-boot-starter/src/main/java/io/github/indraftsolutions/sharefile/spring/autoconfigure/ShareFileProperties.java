@@ -12,6 +12,12 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "sharefile")
 public class ShareFileProperties {
 
+  /**
+   * Creates an instance with the default configuration.
+   */
+  public ShareFileProperties() {}
+
+
   private String subdomain;
   private String apiControlPlane = "sharefile.com";
   private Auth auth = new Auth();
@@ -23,6 +29,12 @@ public class ShareFileProperties {
   @Getter
   @Setter
   public static class Auth {
+
+    /**
+     * Creates an instance with the default configuration.
+     */
+    public Auth() {}
+
     private String clientId;
     private String clientSecret;
     private GrantType grantType = GrantType.AUTHORIZATION_CODE;
@@ -36,6 +48,12 @@ public class ShareFileProperties {
   @Getter
   @Setter
   public static class Token {
+
+    /**
+     * Creates an instance with the default configuration.
+     */
+    public Token() {}
+
     private int refreshBufferSeconds = 300;
   }
 
@@ -43,6 +61,12 @@ public class ShareFileProperties {
   @Getter
   @Setter
   public static class Http {
+
+    /**
+     * Creates an instance with the default configuration.
+     */
+    public Http() {}
+
     private Duration connectTimeout = Duration.ofSeconds(10);
     private Duration readTimeout = Duration.ofSeconds(30);
     private Duration uploadReadTimeout = Duration.ofSeconds(300);
@@ -53,6 +77,12 @@ public class ShareFileProperties {
   @Getter
   @Setter
   public static class Transfer {
+
+    /**
+     * Creates an instance with the default configuration.
+     */
+    public Transfer() {}
+
     private int corePoolSize = 2;
     private int maxPoolSize = 8;
     private int queueCapacity = 50;
@@ -62,6 +92,12 @@ public class ShareFileProperties {
   @Getter
   @Setter
   public static class Resilience {
+
+    /**
+     * Creates an instance with the default configuration.
+     */
+    public Resilience() {}
+
     private CircuitBreaker circuitBreaker = new CircuitBreaker();
   }
 
@@ -69,6 +105,12 @@ public class ShareFileProperties {
   @Getter
   @Setter
   public static class CircuitBreaker {
+
+    /**
+     * Creates an instance with the default configuration.
+     */
+    public CircuitBreaker() {}
+
     private boolean enabled;
     private int failureRateThreshold = 50;
     private Duration waitDurationInOpenState = Duration.ofSeconds(30);

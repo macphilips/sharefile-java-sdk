@@ -6,8 +6,19 @@ import lombok.Getter;
 @Getter
 public class ShareFileRateLimitException extends ShareFileApiException {
 
+  /** The server-requested retry delay in seconds. */
   private final long retryAfterSeconds;
 
+  /**
+   * Creates a ShareFileRateLimitException with the supplied failure details.
+   *
+   * @param errorCode ShareFile error code
+   * @param errorMessage ShareFile error description
+   * @param requestId request correlation ID
+   * @param requestMethod HTTP request method
+   * @param requestUri HTTP request URI
+   * @param retryAfterSeconds server-requested retry delay in seconds
+   */
   public ShareFileRateLimitException(
       String errorCode,
       String errorMessage,

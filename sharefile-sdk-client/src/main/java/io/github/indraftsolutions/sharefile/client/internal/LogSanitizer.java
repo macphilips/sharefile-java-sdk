@@ -19,6 +19,12 @@ public final class LogSanitizer {
 
   private LogSanitizer() {}
 
+  /**
+   * Redacts recognized authorization headers before logging.
+   *
+   * @param headers HTTP headers
+   * @return headers with sensitive values redacted
+   */
   public static Map<String, String> redactHeaders(Map<String, String> headers) {
     Objects.requireNonNull(headers, "headers must not be null");
     Map<String, String> sanitized = new LinkedHashMap<>();
@@ -33,6 +39,12 @@ public final class LogSanitizer {
     return sanitized;
   }
 
+  /**
+   * Redacts recognized JSON and form secrets before logging.
+   *
+   * @param body response body
+   * @return the body with recognized secrets redacted
+   */
   public static String redactBody(String body) {
     if (body == null || body.isEmpty()) {
       return body;

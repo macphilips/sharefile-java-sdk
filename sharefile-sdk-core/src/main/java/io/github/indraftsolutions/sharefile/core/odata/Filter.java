@@ -26,22 +26,46 @@ public final class Filter {
     this.expression = Objects.requireNonNull(expression, "expression must not be null");
   }
 
-  /** Produces {@code field eq value}. */
+  /**
+   * Produces {@code field eq value}.
+   *
+   * @param field OData property name
+   * @param value value to compare with the property
+   * @return an equality filter
+   */
   public static Filter eq(String field, Object value) {
     return comparison(field, "eq", value);
   }
 
-  /** Produces {@code field ne value}. */
+  /**
+   * Produces {@code field ne value}.
+   *
+   * @param field OData property name
+   * @param value value to compare with the property
+   * @return an inequality filter
+   */
   public static Filter ne(String field, Object value) {
     return comparison(field, "ne", value);
   }
 
-  /** Produces {@code field gt value}. */
+  /**
+   * Produces {@code field gt value}.
+   *
+   * @param field OData property name
+   * @param value value to compare with the property
+   * @return a greater-than filter
+   */
   public static Filter gt(String field, Object value) {
     return comparison(field, "gt", value);
   }
 
-  /** Produces {@code field lt value}. */
+  /**
+   * Produces {@code field lt value}.
+   *
+   * @param field OData property name
+   * @param value value to compare with the property
+   * @return a less-than filter
+   */
   public static Filter lt(String field, Object value) {
     return comparison(field, "lt", value);
   }
@@ -51,6 +75,10 @@ public final class Filter {
    *
    * <p>Note: OData v3 uses {@code substringof(needle, haystack)} — the search value comes first,
    * the field name second.
+   *
+   * @param field OData property name
+   * @param value value to compare with the property
+   * @return a substring filter
    */
   public static Filter substringOf(String field, String value) {
     Objects.requireNonNull(field, "field must not be null");
@@ -58,21 +86,38 @@ public final class Filter {
     return new Filter("substringof('%s', %s)".formatted(escapeString(value), field));
   }
 
-  /** Produces {@code startswith(field, 'value')}. */
+  /**
+   * Produces {@code startswith(field, 'value')}.
+   *
+   * @param field OData property name
+   * @param value value to compare with the property
+   * @return a prefix filter
+   */
   public static Filter startsWith(String field, String value) {
     Objects.requireNonNull(field, "field must not be null");
     Objects.requireNonNull(value, "value must not be null");
     return new Filter("startswith(%s, '%s')".formatted(field, escapeString(value)));
   }
 
-  /** Produces {@code endswith(field, 'value')}. */
+  /**
+   * Produces {@code endswith(field, 'value')}.
+   *
+   * @param field OData property name
+   * @param value value to compare with the property
+   * @return a suffix filter
+   */
   public static Filter endsWith(String field, String value) {
     Objects.requireNonNull(field, "field must not be null");
     Objects.requireNonNull(value, "value must not be null");
     return new Filter("endswith(%s, '%s')".formatted(field, escapeString(value)));
   }
 
-  /** Produces {@code isof('type')}. */
+  /**
+   * Produces {@code isof('type')}.
+   *
+   * @param type target type
+   * @return a type filter
+   */
   public static Filter isOf(String type) {
     Objects.requireNonNull(type, "type must not be null");
     return new Filter("isof('%s')".formatted(escapeString(type)));
@@ -82,6 +127,8 @@ public final class Filter {
    * Combines filters with {@code and}.
    *
    * @throws IllegalArgumentException if fewer than two filters are provided
+   * @param filters filters to combine
+   * @return the conjunction
    */
   public static Filter and(Filter... filters) {
     return combine("and", filters);
@@ -91,12 +138,18 @@ public final class Filter {
    * Combines filters with {@code or}.
    *
    * @throws IllegalArgumentException if fewer than two filters are provided
+   * @param filters filters to combine
+   * @return the disjunction
    */
   public static Filter or(Filter... filters) {
     return combine("or", filters);
   }
 
-  /** Returns the OData filter expression string. */
+  /**
+   * Returns the OData filter expression string.
+   *
+   * @return the OData filter expression
+   */
   public String toExpression() {
     return expression;
   }

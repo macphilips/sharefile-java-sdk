@@ -12,6 +12,9 @@ import lombok.Setter;
 @Setter
 public class NotifyRequest {
 
+  /** Creates an empty NotifyRequest instance. */
+  public NotifyRequest() {}
+
   @JsonProperty("UserIds")
   private List<String> userIds;
 

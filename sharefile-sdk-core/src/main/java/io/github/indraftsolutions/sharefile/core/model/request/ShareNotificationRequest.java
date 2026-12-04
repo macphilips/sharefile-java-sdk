@@ -12,6 +12,9 @@ import lombok.Setter;
 @Setter
 public class ShareNotificationRequest {
 
+  /** Creates an empty ShareNotificationRequest instance. */
+  public ShareNotificationRequest() {}
+
   @JsonProperty("Recipients")
   private List<String> recipients;
 

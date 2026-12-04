@@ -9,6 +9,9 @@ import lombok.Setter;
 @Setter
 public class WebhookEvent {
 
+  /** Creates an empty WebhookEvent instance. */
+  public WebhookEvent() {}
+
   @JsonProperty("ResourceType")
   private String resourceType;
 

@@ -10,7 +10,11 @@ import java.time.Duration;
  */
 public interface MetricsProvider {
 
-  /** Starts a timer for measuring request latency. */
+  /**
+   * Starts a timer for measuring request latency.
+   *
+   * @return a new timer
+   */
   Timer startTimer();
 
   /**
@@ -58,7 +62,11 @@ public interface MetricsProvider {
    */
   void setGauge(String name, double value, String... tags);
 
-  /** Returns a no-op metrics provider that discards all metrics. */
+  /**
+   * Returns a no-op metrics provider that discards all metrics.
+   *
+   * @return a metrics provider that records nothing
+   */
   static MetricsProvider noop() {
     return NoopMetricsProvider.INSTANCE;
   }
@@ -68,7 +76,11 @@ public interface MetricsProvider {
     /** Stops the timer. */
     void stop();
 
-    /** Returns the elapsed duration since the timer was started. */
+    /**
+     * Returns the elapsed duration since the timer was started.
+     *
+     * @return elapsed time
+     */
     Duration elapsed();
   }
 }

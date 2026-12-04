@@ -23,6 +23,9 @@ import java.util.concurrent.Executors;
 /** Fluent builder for constructing {@link ShareFileClient}. */
 public final class ShareFileClientBuilder {
 
+  /** Creates an instance with the default configuration. */
+  public ShareFileClientBuilder() {}
+
   private String subdomain;
   private String apiControlPlane;
   private Duration connectTimeout;
@@ -50,34 +53,80 @@ public final class ShareFileClientBuilder {
   private ExecutorService executor;
   private RetryConfig retryConfig;
 
+  /**
+   * Sets the subdomain.
+   *
+   * @param subdomain tenant subdomain
+   * @return this builder
+   */
   public ShareFileClientBuilder subdomain(String subdomain) {
     this.subdomain = Objects.requireNonNull(subdomain, "subdomain must not be null");
     return this;
   }
 
+  /**
+   * Sets the credential provider.
+   *
+   * <p>The provider is resolved at build time when client credentials have not been supplied;
+   * normal token refresh uses cached client credentials.
+   *
+   * @param provider source of full authentication credentials
+   * @return this builder
+   */
   public ShareFileClientBuilder credentialProvider(CredentialProvider provider) {
     this.credentialProvider = Objects.requireNonNull(provider, "provider must not be null");
     return this;
   }
 
+  /**
+   * Sets the client credentials.
+   *
+   * @param clientId OAuth client ID
+   * @param clientSecret OAuth client secret
+   * @return this builder
+   */
   public ShareFileClientBuilder clientCredentials(String clientId, String clientSecret) {
     this.clientId = Objects.requireNonNull(clientId, "clientId must not be null");
     this.clientSecret = Objects.requireNonNull(clientSecret, "clientSecret must not be null");
     return this;
   }
 
+  /**
+   * Sets the password grant.
+   *
+   * <p>Intended for legacy service accounts and development; authorization-code OAuth is preferred
+   * for production.
+   *
+   * @param username ShareFile username for the password grant
+   * @param password password for the password grant
+   * @return this builder
+   */
   public ShareFileClientBuilder passwordGrant(String username, String password) {
     this.username = Objects.requireNonNull(username, "username must not be null");
     this.password = Objects.requireNonNull(password, "password must not be null");
     return this;
   }
 
+  /**
+   * Sets the authorization code.
+   *
+   * @param code OAuth authorization code
+   * @return this builder
+   */
   public ShareFileClientBuilder authorizationCode(String code) {
     this.authorizationCode = Objects.requireNonNull(code, "code must not be null");
     this.authorizationCodeRedirectUri = null;
     return this;
   }
 
+  /**
+   * Sets the signed OAuth redirect URI.
+   *
+   * <p>The redirect signature is validated before exchanging the authorization code.
+   *
+   * @param redirectUri full OAuth redirect URI, including its signature
+   * @return this builder
+   */
   public ShareFileClientBuilder authorizationCodeRedirectUri(String redirectUri) {
     this.authorizationCodeRedirectUri =
         Objects.requireNonNull(redirectUri, "redirectUri must not be null");
@@ -85,80 +134,178 @@ public final class ShareFileClientBuilder {
     return this;
   }
 
+  /**
+   * Sets the access token.
+   *
+   * <p>The supplied token is trusted in memory until expiry is known; a refresh token enables
+   * refresh using configured client credentials.
+   *
+   * @param accessToken OAuth access token
+   * @param refreshToken OAuth refresh token, or {@code null} when unavailable
+   * @return this builder
+   */
   public ShareFileClientBuilder accessToken(String accessToken, String refreshToken) {
     this.accessToken = Objects.requireNonNull(accessToken, "accessToken must not be null");
     this.refreshToken = refreshToken;
     return this;
   }
 
+  /**
+   * Sets the API control plane.
+   *
+   * @param apiControlPlane OAuth control-plane hostname
+   * @return this builder
+   */
   public ShareFileClientBuilder apiControlPlane(String apiControlPlane) {
     this.apiControlPlane =
         Objects.requireNonNull(apiControlPlane, "apiControlPlane must not be null");
     return this;
   }
 
+  /**
+   * Sets the connect timeout.
+   *
+   * @param timeout maximum time to wait
+   * @return this builder
+   */
   public ShareFileClientBuilder connectTimeout(Duration timeout) {
     this.connectTimeout = Objects.requireNonNull(timeout, "timeout must not be null");
     return this;
   }
 
+  /**
+   * Sets the read timeout.
+   *
+   * @param timeout maximum time to wait
+   * @return this builder
+   */
   public ShareFileClientBuilder readTimeout(Duration timeout) {
     this.readTimeout = Objects.requireNonNull(timeout, "timeout must not be null");
     return this;
   }
 
+  /**
+   * Sets the upload timeout.
+   *
+   * @param timeout maximum time to wait
+   * @return this builder
+   */
   public ShareFileClientBuilder uploadTimeout(Duration timeout) {
     this.uploadTimeout = Objects.requireNonNull(timeout, "timeout must not be null");
     return this;
   }
 
+  /**
+   * Sets the download timeout.
+   *
+   * @param timeout maximum time to wait
+   * @return this builder
+   */
   public ShareFileClientBuilder downloadTimeout(Duration timeout) {
     this.downloadTimeout = Objects.requireNonNull(timeout, "timeout must not be null");
     return this;
   }
 
+  /**
+   * Sets the http transport.
+   *
+   * @param transport HTTP transport
+   * @return this builder
+   */
   public ShareFileClientBuilder httpTransport(HttpTransport transport) {
     this.httpTransport = Objects.requireNonNull(transport, "transport must not be null");
     return this;
   }
 
+  /**
+   * Sets the token store.
+   *
+   * @param tokenStore token persistence backend
+   * @return this builder
+   */
   public ShareFileClientBuilder tokenStore(TokenStore tokenStore) {
     this.tokenStore = Objects.requireNonNull(tokenStore, "tokenStore must not be null");
     return this;
   }
 
+  /**
+   * Sets the metrics provider.
+   *
+   * @param metricsProvider metrics provider
+   * @return this builder
+   */
   public ShareFileClientBuilder metricsProvider(MetricsProvider metricsProvider) {
     this.metricsProvider =
         Objects.requireNonNull(metricsProvider, "metricsProvider must not be null");
     return this;
   }
 
+  /**
+   * Sets the object mapper.
+   *
+   * @param objectMapper JSON mapper
+   * @return this builder
+   */
   public ShareFileClientBuilder objectMapper(ObjectMapper objectMapper) {
     this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
     return this;
   }
 
+  /**
+   * Sets the executor.
+   *
+   * <p>The SDK does not shut down an executor supplied by the caller.
+   *
+   * @param executor caller-owned executor for asynchronous transfers
+   * @return this builder
+   */
   public ShareFileClientBuilder executor(ExecutorService executor) {
     this.executor = Objects.requireNonNull(executor, "executor must not be null");
     return this;
   }
 
+  /**
+   * Sets the retry config.
+   *
+   * @param retryConfig retry config
+   * @return this builder
+   */
   public ShareFileClientBuilder retryConfig(RetryConfig retryConfig) {
     this.retryConfig = Objects.requireNonNull(retryConfig, "retryConfig must not be null");
     return this;
   }
 
+  /**
+   * Sets the token refresh buffer.
+   *
+   * @param tokenRefreshBuffer token refresh buffer
+   * @return this builder
+   */
   public ShareFileClientBuilder tokenRefreshBuffer(Duration tokenRefreshBuffer) {
     this.tokenRefreshBuffer =
         Objects.requireNonNull(tokenRefreshBuffer, "tokenRefreshBuffer must not be null");
     return this;
   }
 
+  /**
+   * Sets the API base URL.
+   *
+   * @param baseUrl base url
+   * @return this builder
+   */
   public ShareFileClientBuilder baseUrl(String baseUrl) {
     this.baseUrl = Objects.requireNonNull(baseUrl, "baseUrl must not be null");
     return this;
   }
 
+  /**
+   * Builds the configured ShareFileClient.
+   *
+   * <p>Validates authentication configuration and creates the client resources. A custom credential
+   * provider may be resolved during construction.
+   *
+   * @return the configured SDK client
+   */
   public ShareFileClient build() {
     validate();
 

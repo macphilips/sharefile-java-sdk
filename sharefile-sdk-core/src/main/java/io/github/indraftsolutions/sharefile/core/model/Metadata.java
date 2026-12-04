@@ -9,6 +9,9 @@ import lombok.Setter;
 @Setter
 public class Metadata extends ODataEntity {
 
+  /** Creates an empty Metadata instance. */
+  public Metadata() {}
+
   @JsonProperty("Name")
   private String name;
 
