@@ -17,8 +17,8 @@ buildscript {
 plugins {
     base
     jacoco
-    id("io.github.indraftapp.sharefile.root-style")
-    id("io.github.indraftapp.sharefile.git-hooks")
+    id("io.github.indraftsolutions.sharefile.root-style")
+    id("io.github.indraftsolutions.sharefile.git-hooks")
     id("org.jreleaser") version "1.24.0"
 }
 
@@ -94,7 +94,7 @@ subprojects {
     if (name == "sharefile-sdk-bom") return@subprojects
 
     apply(plugin = "java-library")
-    apply(plugin = "io.github.indraftapp.sharefile.java-checkstyle")
+    apply(plugin = "io.github.indraftsolutions.sharefile.java-checkstyle")
     apply(plugin = "jacoco")
     apply(plugin = "maven-publish")
 

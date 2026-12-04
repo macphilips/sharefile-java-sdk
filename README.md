@@ -110,7 +110,7 @@ The coverage badge source files are:
 ## Basic Usage
 
 ```java
-import io.github.indraftapp.sharefile.client.ShareFileClient;
+import io.github.indraftsolutions.sharefile.client.ShareFileClient;
 
 try (ShareFileClient client = ShareFileClient.builder()
     .subdomain("mycompany")

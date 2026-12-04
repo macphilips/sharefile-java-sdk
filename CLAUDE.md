@@ -47,7 +47,7 @@ If an endpoint, model field, or behavior is unclear, do **not** guess. Mark it a
 | JSON style            | ShareFile/OData v3 JSON Light, PascalCase properties |
 | Framework requirement | None for core/client modules                         |
 | Optional framework    | Spring Boot 3 starter                                |
-| Group ID              | `io.github.indraftapp`                               |
+| Group ID              | `io.github.indraftsolutions`                         |
 
 Use only dependencies approved in the tech spec or ticket being implemented.
 
@@ -287,15 +287,15 @@ Includes:
 Use:
 
 ```text
-io.github.indraftapp
+io.github.indraftsolutions
 ```
 
 Example:
 
 ```text
-io.github.indraftapp.sharefile.core
-io.github.indraftapp.sharefile.client
-io.github.indraftapp.sharefile.spring
+io.github.indraftsolutions.sharefile.core
+io.github.indraftsolutions.sharefile.client
+io.github.indraftsolutions.sharefile.spring
 ```
 
 Do not use `com.sharefile.*` or any namespace that implies this is an official Citrix/ShareFile SDK.

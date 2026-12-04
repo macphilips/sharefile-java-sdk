@@ -2343,13 +2343,13 @@ dependencies {
 
 ```kotlin
 // Pure Java / Micronaut / Quarkus / Dropwizard / CLI
-implementation("io.github.indraftapp:sharefile-sdk-client:1.0.0")
+implementation("io.github.indraftsolutions:sharefile-sdk-client:1.0.0")
 
 // Spring Boot 3
-implementation("io.github.indraftapp:sharefile-spring-boot-starter:1.0.0")
+implementation("io.github.indraftsolutions:sharefile-spring-boot-starter:1.0.0")
 
 // Models only
-implementation("io.github.indraftapp:sharefile-sdk-core:1.0.0")
+implementation("io.github.indraftsolutions:sharefile-sdk-core:1.0.0")
 ```
 
 ### 18.2 Repository Targets
@@ -2367,7 +2367,7 @@ Semantic Versioning 2.0.0: `{major}.{minor}.{patch}[-SNAPSHOT]`
 Declared once in `gradle.properties`:
 
 ```properties
-group=io.github.indraftapp
+group=io.github.indraftsolutions
 version=1.0.0-SNAPSHOT
 ```
 
@@ -2467,7 +2467,7 @@ Or Gradle composite build for live editing:
 // Consumer settings.gradle.kts
 includeBuild("../sharefile-java-sdk") {
     dependencySubstitution {
-        substitute(module("io.github.indraftapp:sharefile-sdk-client"))
+        substitute(module("io.github.indraftsolutions:sharefile-sdk-client"))
             .using(project(":sharefile-sdk-client"))
     }
 }

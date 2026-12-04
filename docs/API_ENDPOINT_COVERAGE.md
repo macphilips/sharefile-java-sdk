@@ -1,7 +1,7 @@
 # ShareFile API Endpoint Coverage Audit
 
 **Reference:** `docs/API_REFERENCE.md`
-**SDK inspected:** `sharefile-sdk-client/src/main/java/io/github/indraftapp/sharefile/client`
+**SDK inspected:** `sharefile-sdk-client/src/main/java/io/github/indraftsolutions/sharefile/client`
 **Audit mode:** Strict endpoint matching
 
 ## Source References

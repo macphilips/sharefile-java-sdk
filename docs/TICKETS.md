@@ -128,7 +128,7 @@ Set up the multi-module Gradle project with Kotlin DSL, including all 5 modules,
 3. Create `gradle.properties`:
 
    ```properties
-   group=io.github.indraftapp
+   group=io.github.indraftsolutions
    version=1.0.0-SNAPSHOT
    ```
 
@@ -266,10 +266,10 @@ Implement all entity POJOs, the `ODataEntity` base class, `ODataFeed<T>` collect
 ### Package Structure
 
 ```
-io.github.indraftapp.core.model/          — Entity POJOs
-io.github.indraftapp.core.model.enums/    — Enums
-io.github.indraftapp.core.model.request/  — Request types
-io.github.indraftapp.core.model.response/ — Response/supporting types
+io.github.indraftsolutions.core.model/          — Entity POJOs
+io.github.indraftsolutions.core.model.enums/    — Enums
+io.github.indraftsolutions.core.model.request/  — Request types
+io.github.indraftsolutions.core.model.response/ — Response/supporting types
 ```
 
 ### Acceptance Criteria
@@ -337,7 +337,7 @@ Implement the full exception hierarchy as unchecked exceptions.
 ### Package Structure
 
 ```
-io.github.indraftapp.core.exception/
+io.github.indraftsolutions.core.exception/
 ```
 
 ### Acceptance Criteria
