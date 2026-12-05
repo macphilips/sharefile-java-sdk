@@ -14,7 +14,7 @@ import io.github.indraftsolutions.sharefile.core.odata.ODataQuery;
 import java.util.Map;
 import java.util.Objects;
 
-/** Explicit ShareFile resource client for `/Shares` endpoints. */
+/** Explicit ShareFile resource client for {@code /Shares} endpoints. */
 public final class SharesClient {
 
   private static final TypeReference<ODataFeed<Share>> SHARE_FEED_TYPE = new TypeReference<>() {};
@@ -35,6 +35,10 @@ public final class SharesClient {
   /**
    * Retrieves a share by identifier with no additional query options.
    *
+   * <p>API reference section 5.2: {@code GET /sf/v3/Shares({id})}.
+   *
+   * <p>The API default is {@code includeExpired=false}; this SDK overload does not override it.
+   *
    * <pre>{@code
    * Share share = client.shares().getById("share-1");
    * }</pre>
@@ -48,6 +52,10 @@ public final class SharesClient {
 
   /**
    * Retrieves a share by identifier using OData query options.
+   *
+   * <p>API reference section 5.2: {@code GET /sf/v3/Shares({id})}.
+   *
+   * <p>The API default is {@code includeExpired=false}; this SDK overload does not override it.
    *
    * <pre>{@code
    * Share share =
@@ -65,6 +73,10 @@ public final class SharesClient {
   /**
    * Lists shares with no additional query options.
    *
+   * <p>API reference section 5.1: {@code GET /sf/v3/Shares}.
+   *
+   * <p>The API default is {@code includeExpired=true}; this SDK overload does not override it.
+   *
    * <pre>{@code
    * ODataFeed<Share> shares = client.shares().list();
    * }</pre>
@@ -78,6 +90,10 @@ public final class SharesClient {
   /**
    * Lists shares using OData query options.
    *
+   * <p>API reference section 5.1: {@code GET /sf/v3/Shares}.
+   *
+   * <p>The API default is {@code includeExpired=true}; this SDK overload does not override it.
+   *
    * @param query OData query options
    * @return feed of shares
    */
@@ -87,6 +103,8 @@ public final class SharesClient {
 
   /**
    * Creates a send-style share.
+   *
+   * <p>API reference section 5.13: {@code POST /sf/v3/Shares}.
    *
    * <pre>{@code
    * Share share = client.shares().createSendShare(request);
@@ -101,6 +119,8 @@ public final class SharesClient {
 
   /**
    * Creates a send-style share with an explicit retry policy.
+   *
+   * <p>API reference section 5.13: {@code POST /sf/v3/Shares}.
    *
    * <pre>{@code
    * Share share = client.shares().createSendShare(request, RetryPolicy.retryOnServerError(1));
@@ -117,6 +137,8 @@ public final class SharesClient {
   /**
    * Creates a request-style share.
    *
+   * <p>API reference section 5.13: {@code POST /sf/v3/Shares}.
+   *
    * <pre>{@code
    * Share share = client.shares().createRequestShare(request);
    * }</pre>
@@ -130,6 +152,8 @@ public final class SharesClient {
 
   /**
    * Creates a request-style share with an explicit retry policy.
+   *
+   * <p>API reference section 5.13: {@code POST /sf/v3/Shares}.
    *
    * <pre>{@code
    * Share share = client.shares().createRequestShare(request, RetryPolicy.retryOnServerError(1));
@@ -146,6 +170,8 @@ public final class SharesClient {
   /**
    * Updates an existing share.
    *
+   * <p>API reference section 5.14: {@code PATCH /sf/v3/Shares({id})}.
+   *
    * <pre>{@code
    * Share updated = client.shares().update("share-1", share);
    * }</pre>
@@ -160,6 +186,8 @@ public final class SharesClient {
 
   /**
    * Updates an existing share with an explicit retry policy.
+   *
+   * <p>API reference section 5.14: {@code PATCH /sf/v3/Shares({id})}.
    *
    * <pre>{@code
    * Share updated = client.shares().update("share-1", share, RetryPolicy.retryOnServerError(1));
@@ -177,6 +205,8 @@ public final class SharesClient {
   /**
    * Deletes a share.
    *
+   * <p>API reference section 5.15: {@code DELETE /sf/v3/Shares({id})}.
+   *
    * <pre>{@code
    * client.shares().delete("share-1");
    * }</pre>
@@ -189,6 +219,10 @@ public final class SharesClient {
 
   /**
    * Lists shares owned by or associated with a user.
+   *
+   * <p>SDK extension from TECH_SPEC section 6.8: requests {@code GET
+   * /sf/v3/Users({userId})/Shares}. This endpoint is not documented in API_REFERENCE.md and
+   * requires verification.
    *
    * <pre>{@code
    * ODataFeed<Share> shares = client.shares().getByUser("user-1");
@@ -205,6 +239,11 @@ public final class SharesClient {
   /**
    * Lists the recipients attached to a share.
    *
+   * <p>API reference section 5.3: {@code GET /sf/v3/Shares({id})/Recipients}.
+   *
+   * <p>The reference returns ShareAlias entities. This SDK exposes them as Contact objects, so
+   * alias-specific properties such as DownloadCount are not available through this method.
+   *
    * <pre>{@code
    * ODataFeed<Contact> recipients = client.shares().getRecipients("share-1");
    * }</pre>
@@ -220,6 +259,10 @@ public final class SharesClient {
   /**
    * Sends a notification for an existing share.
    *
+   * <p>The SDK sends {@code POST /sf/v3/Shares({shareId})/Notify}, as specified in TECH_SPEC
+   * section 6.8. API reference section 5.21 documents {@code POST /sf/v3/Shares/Resend} for
+   * resending share email; it does not document Notify. This mapping requires verification.
+   *
    * <pre>{@code
    * client.shares().sendNotification("share-1", request);
    * }</pre>
@@ -233,6 +276,10 @@ public final class SharesClient {
 
   /**
    * Sends a notification for an existing share with an explicit retry policy.
+   *
+   * <p>The SDK sends {@code POST /sf/v3/Shares({shareId})/Notify}, as specified in TECH_SPEC
+   * section 6.8. API reference section 5.21 documents {@code POST /sf/v3/Shares/Resend} for
+   * resending share email; it does not document Notify. This mapping requires verification.
    *
    * <pre>{@code
    * client.shares().sendNotification("share-1", request, RetryPolicy.retryOnServerError(1));
@@ -250,6 +297,8 @@ public final class SharesClient {
   /**
    * Lists the items attached to a share.
    *
+   * <p>API reference section 5.6: {@code GET /sf/v3/Shares({id})/Items}.
+   *
    * <pre>{@code
    * ODataFeed<Item> items = client.shares().getItems("share-1");
    * }</pre>
@@ -264,6 +313,11 @@ public final class SharesClient {
 
   /**
    * Resolves the download specification for all items in a share.
+   *
+   * <p>API reference section 5.10: {@code GET /sf/v3/Shares({shareId})/Download}.
+   *
+   * <p>Requests {@code redirect=false} to obtain JSON instead of following the API redirect. This
+   * resolves a temporary URL; it does not download file bytes. Treat that URL as a secret.
    *
    * <pre>{@code
    * DownloadSpecification spec = client.shares().downloadItems("share-1");

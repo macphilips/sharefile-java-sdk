@@ -7,7 +7,11 @@ import io.github.indraftsolutions.sharefile.core.model.response.SSOAccountProvid
 import lombok.Getter;
 import lombok.Setter;
 
-/** Represents a ShareFile account and its account-level settings. */
+/**
+ * Represents a ShareFile account and its account-level settings.
+ *
+ * <p>Property definitions: {@code docs/API_REFERENCE.md}, section 13.7.
+ */
 @Getter
 @Setter
 public class Account extends ODataEntity {
@@ -15,15 +19,19 @@ public class Account extends ODataEntity {
   /** Creates an empty Account instance. */
   public Account() {}
 
+  /** Account subdomain. */
   @JsonProperty("Subdomain")
   private String subdomain;
 
+  /** Account preferences. */
   @JsonProperty("Preferences")
   private AccountPreferences preferences;
 
+  /** Branding settings. */
   @JsonProperty("Branding")
   private Branding branding;
 
+  /** SSO configuration. */
   @JsonProperty("SSO")
   private SSOAccountProvider sso;
 }

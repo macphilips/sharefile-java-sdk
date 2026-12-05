@@ -25,7 +25,12 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Stream;
 
-/** Explicit ShareFile resource client for `/Items` endpoints. */
+/**
+ * Explicit ShareFile resource client for {@code /Items} endpoints.
+ *
+ * <p>Only the methods exposed here are implemented; the reference also lists additional item
+ * actions.
+ */
 public final class ItemsClient {
 
   private static final TypeReference<ODataFeed<Item>> ITEM_FEED_TYPE = new TypeReference<>() {};
@@ -45,6 +50,8 @@ public final class ItemsClient {
    *
    * <p>Use this for the common case:
    *
+   * <p>API reference section 3.2: {@code GET /sf/v3/Items({id})}.
+   *
    * <pre>{@code
    * Item item = client.items().getById("fo123");
    * }</pre>
@@ -60,6 +67,8 @@ public final class ItemsClient {
    * Retrieves a single item by ID with OData query options.
    *
    * <p>Use this when you need OData fields such as {@code $expand} or {@code $select}:
+   *
+   * <p>API reference section 3.2: {@code GET /sf/v3/Items({id})}.
    *
    * <pre>{@code
    * Item item = client.items().getById("fo123", ODataQuery.builder().expand("Parent").build());
@@ -78,6 +87,8 @@ public final class ItemsClient {
    *
    * <p>Use this overload when the endpoint needs non-OData parameters such as {@code
    * includeDeleted}:
+   *
+   * <p>API reference section 3.2: {@code GET /sf/v3/Items({id})}.
    *
    * <pre>{@code
    * Item item = client.items().getById(
@@ -98,6 +109,8 @@ public final class ItemsClient {
    *
    * <p>Example:
    *
+   * <p>API reference section 3.6: {@code GET /sf/v3/Items/ByPath}.
+   *
    * <pre>{@code
    * Item item = client.items().getByPath("/folder1/folder2/file.txt");
    * }</pre>
@@ -113,6 +126,8 @@ public final class ItemsClient {
    * Resolves an item by path relative to a root item.
    *
    * <p>Example:
+   *
+   * <p>API reference section 3.7: {@code GET /sf/v3/Items({id})/ByPath}.
    *
    * <pre>{@code
    * Item item = client.items().getByPath("fo-root", "child-folder/file.txt");
@@ -130,15 +145,14 @@ public final class ItemsClient {
   /**
    * Resolves an item by absolute path using an {@link ItemQuery}.
    *
-   * <p>The query must include {@code path}. Use this overload when the endpoint also needs
-   * ShareFile-specific parameters such as {@code includeDeleted}.
+   * <p>The query must include {@code path}. Use this overload when the endpoint also needs OData
+   * query options. The reference documents only {@code path} as a non-OData parameter here.
+   *
+   * <p>API reference section 3.6: {@code GET /sf/v3/Items/ByPath}.
    *
    * <pre>{@code
    * Item item = client.items().getByPath(
-   *     ItemQuery.builder()
-   *         .path("/folder1/archive.pdf")
-   *         .includeDeleted(true)
-   *         .build());
+   *     ItemQuery.builder().path("/folder1/archive.pdf").build());
    * }</pre>
    *
    * @param query item query containing at least {@code path}
@@ -154,6 +168,8 @@ public final class ItemsClient {
    * Resolves an item by path relative to a root item using an {@link ItemQuery}.
    *
    * <p>The query must include {@code path}.
+   *
+   * <p>API reference section 3.7: {@code GET /sf/v3/Items({id})/ByPath}.
    *
    * <pre>{@code
    * Item item = client.items().getByPath(
@@ -174,6 +190,8 @@ public final class ItemsClient {
   /**
    * Retrieves the parent of an item.
    *
+   * <p>API reference section 3.8: {@code GET /sf/v3/Items({id})/Parent}.
+   *
    * <pre>{@code
    * Item parent = client.items().getParent("fo123");
    * }</pre>
@@ -188,10 +206,12 @@ public final class ItemsClient {
   /**
    * Retrieves the parent of an item with additional item query parameters.
    *
+   * <p>API reference section 3.8: {@code GET /sf/v3/Items({id})/Parent}.
+   *
    * <pre>{@code
    * Item parent = client.items().getParent(
    *     "fo123",
-   *     ItemQuery.builder().includeDeleted(true).build());
+   *     ItemQuery.empty());
    * }</pre>
    *
    * @param id target item identifier
@@ -204,6 +224,8 @@ public final class ItemsClient {
 
   /**
    * Lists the children of a folder with default query behavior.
+   *
+   * <p>API reference section 3.9: {@code GET /sf/v3/Items({id})/Children}.
    *
    * <pre>{@code
    * ODataFeed<Item> children = client.items().getChildren("fo-folder");
@@ -218,6 +240,8 @@ public final class ItemsClient {
 
   /**
    * Lists the children of a folder using OData query options.
+   *
+   * <p>API reference section 3.9: {@code GET /sf/v3/Items({id})/Children}.
    *
    * <pre>{@code
    * ODataFeed<Item> children = client.items().getChildren(
@@ -238,6 +262,8 @@ public final class ItemsClient {
    *
    * <p>Use this overload for documented Item parameters such as {@code includeDeleted} and {@code
    * orderingMode}.
+   *
+   * <p>API reference section 3.9: {@code GET /sf/v3/Items({id})/Children}.
    *
    * <pre>{@code
    * ODataFeed<Item> children = client.items().getChildren(
@@ -364,6 +390,8 @@ public final class ItemsClient {
   /**
    * Retrieves the breadcrumb path from the root to a target item.
    *
+   * <p>API reference section 3.13: {@code GET /sf/v3/Items({id})/Breadcrumbs}.
+   *
    * <pre>{@code
    * ODataFeed<Item> breadcrumbs = client.items().getBreadcrumbs("fi123");
    * }</pre>
@@ -378,10 +406,12 @@ public final class ItemsClient {
   /**
    * Retrieves the breadcrumb path from the root to a target item with additional query parameters.
    *
+   * <p>API reference section 3.13: {@code GET /sf/v3/Items({id})/Breadcrumbs}.
+   *
    * <pre>{@code
    * ODataFeed<Item> breadcrumbs = client.items().getBreadcrumbs(
    *     "fi123",
-   *     ItemQuery.builder().includeDeleted(true).build());
+   *     ItemQuery.empty());
    * }</pre>
    *
    * @param id target item identifier
@@ -395,6 +425,8 @@ public final class ItemsClient {
 
   /**
    * Lists deleted children for a parent folder.
+   *
+   * <p>API reference section 3.19: {@code GET /sf/v3/Items({id})/DeletedChildren}.
    *
    * <pre>{@code
    * ODataFeed<Item> deleted = client.items().getDeletedChildren("fo-parent");
@@ -410,10 +442,12 @@ public final class ItemsClient {
   /**
    * Lists deleted children for a parent folder with additional query parameters.
    *
+   * <p>API reference section 3.19: {@code GET /sf/v3/Items({id})/DeletedChildren}.
+   *
    * <pre>{@code
    * ODataFeed<Item> deleted = client.items().getDeletedChildren(
    *     "fo-parent",
-   *     ItemQuery.builder().includeDeleted(true).build());
+   *     ItemQuery.empty());
    * }</pre>
    *
    * @param parentId parent folder identifier
@@ -428,11 +462,13 @@ public final class ItemsClient {
   /**
    * Lists the versions in a file stream.
    *
+   * <p>API reference section 3.5: {@code GET /sf/v3/Items({id})/Stream}.
+   *
    * <pre>{@code
    * ODataFeed<Item> versions = client.items().getVersions("st-stream");
    * }</pre>
    *
-   * @param id stream or file identifier
+   * @param id stream identifier
    * @return feed of file versions
    */
   public ODataFeed<Item> getVersions(String id) {
@@ -444,13 +480,15 @@ public final class ItemsClient {
    *
    * <p>Use this overload for flags such as {@code includeDeleted}.
    *
+   * <p>API reference section 3.5: {@code GET /sf/v3/Items({id})/Stream}.
+   *
    * <pre>{@code
    * ODataFeed<Item> versions = client.items().getVersions(
    *     "st-stream",
    *     ItemQuery.builder().includeDeleted(true).build());
    * }</pre>
    *
-   * @param id stream or file identifier
+   * @param id stream identifier
    * @param query merged item query parameters
    * @return feed of file versions
    */
@@ -460,6 +498,8 @@ public final class ItemsClient {
 
   /**
    * Retrieves folder access information.
+   *
+   * <p>API reference section 3.10: {@code GET /sf/v3/Items({id})/Info}.
    *
    * <pre>{@code
    * ItemInfo info = client.items().getFolderAccessInfo("fo-folder");
@@ -474,6 +514,8 @@ public final class ItemsClient {
 
   /**
    * Retrieves folder access information with additional query parameters.
+   *
+   * <p>API reference section 3.10: {@code GET /sf/v3/Items({id})/Info}.
    *
    * <pre>{@code
    * ItemInfo info = client.items().getFolderAccessInfo(
@@ -494,6 +536,12 @@ public final class ItemsClient {
    *
    * <p>Example:
    *
+   * <p>API reference section 3.12: {@code GET /sf/v3/Items({id})/Thumbnail}.
+   *
+   * <p>Set {@code redirect=false} in {@link ItemQuery} to request a Redirection payload. The
+   * reference also permits an HTTP 302 response; this method expects JSON and does not fetch image
+   * bytes. The size-only overload does not set the redirect parameter.
+   *
    * <pre>{@code
    * Redirection thumbnail = client.items().getThumbnail("fi123", 600);
    * }</pre>
@@ -512,6 +560,12 @@ public final class ItemsClient {
    * <p>Use this overload for the documented thumbnail query parameters such as {@code size} and
    * {@code redirect}.
    *
+   * <p>API reference section 3.12: {@code GET /sf/v3/Items({id})/Thumbnail}.
+   *
+   * <p>Set {@code redirect=false} in {@link ItemQuery} to request a Redirection payload. The
+   * reference also permits an HTTP 302 response; this method expects JSON and does not fetch image
+   * bytes. The size-only overload does not set the redirect parameter.
+   *
    * <pre>{@code
    * Redirection thumbnail = client.items().getThumbnail(
    *     "fi123",
@@ -529,6 +583,8 @@ public final class ItemsClient {
   /**
    * Runs a global item search.
    *
+   * <p>API reference section 3.14: {@code GET /sf/v3/Items/Search}.
+   *
    * <pre>{@code
    * SearchResults results = client.items().search("quarterly", 25, 0);
    * }</pre>
@@ -544,6 +600,8 @@ public final class ItemsClient {
 
   /**
    * Runs a folder-scoped item search.
+   *
+   * <p>API reference section 3.15: {@code GET /sf/v3/Items({id})/Search}.
    *
    * <pre>{@code
    * SearchResults results = client.items().search("fo-folder", "quarterly", 25, 0);
@@ -566,6 +624,8 @@ public final class ItemsClient {
    * <p>The query must include {@code query}. Use this overload for additional parameters such as
    * {@code homeFolderOnly}.
    *
+   * <p>API reference section 3.14: {@code GET /sf/v3/Items/Search}.
+   *
    * <pre>{@code
    * SearchResults results = client.items().search(
    *     ItemQuery.builder().query("quarterly").homeFolderOnly(true).build());
@@ -584,6 +644,8 @@ public final class ItemsClient {
    * Runs a folder-scoped item search using an {@link ItemQuery}.
    *
    * <p>The query must include {@code query}.
+   *
+   * <p>API reference section 3.15: {@code GET /sf/v3/Items({id})/Search}.
    *
    * <pre>{@code
    * SearchResults results = client.items().search(
@@ -641,6 +703,8 @@ public final class ItemsClient {
   /**
    * Lists deleted items for a user.
    *
+   * <p>API reference section 3.20: {@code GET /sf/v3/Items/UserDeletedItems}.
+   *
    * <pre>{@code
    * ODataFeed<Item> deleted = client.items().getUserDeletedItems("user-1");
    * }</pre>
@@ -656,6 +720,8 @@ public final class ItemsClient {
    * Lists deleted items for a user using an {@link ItemQuery}.
    *
    * <p>The query must include {@code userid}. Use {@code zone} to further constrain the result.
+   *
+   * <p>API reference section 3.20: {@code GET /sf/v3/Items/UserDeletedItems}.
    *
    * <pre>{@code
    * ODataFeed<Item> deleted = client.items().getUserDeletedItems(
@@ -675,6 +741,8 @@ public final class ItemsClient {
   /**
    * Lists items by DLP status.
    *
+   * <p>API reference section 3.21: {@code GET /sf/v3/Items/ByDlpStatus}.
+   *
    * <pre>{@code
    * ODataFeed<Item> items = client.items().getByDlpStatus(DlpStatus.SCANNED_OK);
    * }</pre>
@@ -690,7 +758,9 @@ public final class ItemsClient {
    * Lists items by DLP status using an {@link ItemQuery}.
    *
    * <p>The query must include {@code status}. Optional parameters such as {@code zone} and {@code
-   * endDate} may also be supplied.
+   * enddate} may also be supplied (via {@link ItemQuery.Builder#endDate}).
+   *
+   * <p>API reference section 3.21: {@code GET /sf/v3/Items/ByDlpStatus}.
    *
    * <pre>{@code
    * ODataFeed<Item> items = client.items().getByDlpStatus(
@@ -712,6 +782,8 @@ public final class ItemsClient {
    *
    * <p>Use this when the simple search endpoints do not provide enough filtering or paging control.
    *
+   * <p>API reference section 3.33: {@code POST /sf/v3/Items/AdvancedSearch}.
+   *
    * <pre>{@code
    * AdvancedSearchResults results = client.items().advancedSearch(request);
    * }</pre>
@@ -727,6 +799,8 @@ public final class ItemsClient {
   /**
    * Creates a folder under the given parent item.
    *
+   * <p>API reference section 3.22: {@code POST /sf/v3/Items({parentId})/Folder}.
+   *
    * <pre>{@code
    * Item folder = client.items().createFolder("fo-parent", request);
    * }</pre>
@@ -741,6 +815,8 @@ public final class ItemsClient {
 
   /**
    * Creates a folder under the given parent item with an explicit retry policy.
+   *
+   * <p>API reference section 3.22: {@code POST /sf/v3/Items({parentId})/Folder}.
    *
    * <pre>{@code
    * Item folder = client.items().createFolder(
@@ -761,6 +837,8 @@ public final class ItemsClient {
   /**
    * Creates a folder under the given parent item with documented ShareFile query parameters.
    *
+   * <p>API reference section 3.22: {@code POST /sf/v3/Items({parentId})/Folder}.
+   *
    * <pre>{@code
    * Item folder = client.items().createFolder("fo-parent", request, true, false);
    * }</pre>
@@ -779,6 +857,8 @@ public final class ItemsClient {
   /**
    * Creates a folder under the given parent item with documented query parameters and a custom
    * retry policy.
+   *
+   * <p>API reference section 3.22: {@code POST /sf/v3/Items({parentId})/Folder}.
    *
    * <pre>{@code
    * Item folder = client.items().createFolder(
@@ -819,6 +899,8 @@ public final class ItemsClient {
   /**
    * Creates a note under the given parent item.
    *
+   * <p>API reference section 3.23: {@code POST /sf/v3/Items({parentId})/Note}.
+   *
    * <pre>{@code
    * Item note = client.items().createNote("fo-parent", request);
    * }</pre>
@@ -833,6 +915,8 @@ public final class ItemsClient {
 
   /**
    * Creates a note under the given parent item with an explicit retry policy.
+   *
+   * <p>API reference section 3.23: {@code POST /sf/v3/Items({parentId})/Note}.
    *
    * <pre>{@code
    * Item note = client.items().createNote("fo-parent", request, RetryPolicy.DEFAULT);
@@ -850,6 +934,8 @@ public final class ItemsClient {
   /**
    * Creates a link under the given parent item.
    *
+   * <p>API reference section 3.24: {@code POST /sf/v3/Items({parentId})/Link}.
+   *
    * <pre>{@code
    * Item link = client.items().createLink("fo-parent", request);
    * }</pre>
@@ -864,6 +950,8 @@ public final class ItemsClient {
 
   /**
    * Creates a link under the given parent item with an explicit retry policy.
+   *
+   * <p>API reference section 3.24: {@code POST /sf/v3/Items({parentId})/Link}.
    *
    * <pre>{@code
    * Item link = client.items().createLink("fo-parent", request, RetryPolicy.DEFAULT);
@@ -881,6 +969,11 @@ public final class ItemsClient {
   /**
    * Updates an item and returns either the completed entity or an async-operation wrapper.
    *
+   * <p>API reference section 3.42: {@code PATCH /sf/v3/Items({id})}.
+   *
+   * <p>Changing the item Zone or moving it to a parent in another zone may return an
+   * AsyncOperation. Poll a pending operation with {@link AsyncOperationsClient#awaitCompletion}.
+   *
    * <pre>{@code
    * OperationResult<Item> result = client.items().update("fi123", itemPatch);
    * }</pre>
@@ -895,6 +988,11 @@ public final class ItemsClient {
 
   /**
    * Updates an item with an explicit retry policy.
+   *
+   * <p>API reference section 3.42: {@code PATCH /sf/v3/Items({id})}.
+   *
+   * <p>Changing the item Zone or moving it to a parent in another zone may return an
+   * AsyncOperation. Poll a pending operation with {@link AsyncOperationsClient#awaitCompletion}.
    *
    * <pre>{@code
    * OperationResult<Item> result = client.items().update(
@@ -915,6 +1013,11 @@ public final class ItemsClient {
   /**
    * Copies an item into a target folder.
    *
+   * <p>API reference section 3.28: {@code POST /sf/v3/Items({id})/Copy}.
+   *
+   * <p>Same-zone copies return an Item; cross-zone copies may return an AsyncOperation. Poll a
+   * pending operation with {@link AsyncOperationsClient#awaitCompletion}.
+   *
    * <pre>{@code
    * OperationResult<Item> result = client.items().copy("fi123", "fo-target", true);
    * }</pre>
@@ -930,6 +1033,11 @@ public final class ItemsClient {
 
   /**
    * Copies an item into a target folder with an explicit retry policy.
+   *
+   * <p>API reference section 3.28: {@code POST /sf/v3/Items({id})/Copy}.
+   *
+   * <p>Same-zone copies return an Item; cross-zone copies may return an AsyncOperation. Poll a
+   * pending operation with {@link AsyncOperationsClient#awaitCompletion}.
    *
    * <pre>{@code
    * OperationResult<Item> result = client.items().copy(
@@ -957,6 +1065,8 @@ public final class ItemsClient {
   /**
    * Deletes an item by ID.
    *
+   * <p>API reference section 3.46: {@code DELETE /sf/v3/Items({id})}.
+   *
    * <pre>{@code
    * client.items().delete("fi123");
    * }</pre>
@@ -969,6 +1079,8 @@ public final class ItemsClient {
 
   /**
    * Bulk-deletes items under a parent item.
+   *
+   * <p>API reference section 3.34: {@code POST /sf/v3/Items({parentId})/BulkDelete}.
    *
    * <pre>{@code
    * client.items().bulkDelete("fo-parent", List.of("fi1", "fi2"), true);
@@ -984,6 +1096,8 @@ public final class ItemsClient {
 
   /**
    * Bulk-deletes items under a parent item with an explicit retry policy.
+   *
+   * <p>API reference section 3.34: {@code POST /sf/v3/Items({parentId})/BulkDelete}.
    *
    * <pre>{@code
    * client.items().bulkDelete(
@@ -1010,6 +1124,8 @@ public final class ItemsClient {
   /**
    * Restores previously deleted items.
    *
+   * <p>API reference section 3.35: {@code POST /sf/v3/Items/BulkRestore}.
+   *
    * <pre>{@code
    * client.items().bulkRestore(List.of("fi1", "fi2"));
    * }</pre>
@@ -1022,6 +1138,8 @@ public final class ItemsClient {
 
   /**
    * Restores previously deleted items with an explicit retry policy.
+   *
+   * <p>API reference section 3.35: {@code POST /sf/v3/Items/BulkRestore}.
    *
    * <pre>{@code
    * client.items().bulkRestore(List.of("fi1", "fi2"), RetryPolicy.retryOnServerError(1));
@@ -1039,6 +1157,8 @@ public final class ItemsClient {
   /**
    * Checks out a file.
    *
+   * <p>API reference section 3.29: {@code POST /sf/v3/Items({id})/CheckOut}.
+   *
    * <pre>{@code
    * Item checkedOut = client.items().checkOut("fi123");
    * }</pre>
@@ -1052,6 +1172,8 @@ public final class ItemsClient {
 
   /**
    * Checks out a file with an explicit retry policy.
+   *
+   * <p>API reference section 3.29: {@code POST /sf/v3/Items({id})/CheckOut}.
    *
    * <pre>{@code
    * Item checkedOut = client.items().checkOut("fi123", RetryPolicy.DEFAULT);
@@ -1068,6 +1190,11 @@ public final class ItemsClient {
   /**
    * Checks in a previously checked-out file.
    *
+   * <p>API reference section 3.30: {@code POST /sf/v3/Items({id})/CheckIn}.
+   *
+   * <p>The reference names the optional parameter {@code message}; the current SDK sends a JSON
+   * body with {@code Comment}. This request mapping requires verification.
+   *
    * <pre>{@code
    * Item checkedIn = client.items().checkIn("fi123", "Done editing");
    * }</pre>
@@ -1082,6 +1209,11 @@ public final class ItemsClient {
 
   /**
    * Checks in a previously checked-out file with an explicit retry policy.
+   *
+   * <p>API reference section 3.30: {@code POST /sf/v3/Items({id})/CheckIn}.
+   *
+   * <p>The reference names the optional parameter {@code message}; the current SDK sends a JSON
+   * body with {@code Comment}. This request mapping requires verification.
    *
    * <pre>{@code
    * Item checkedIn = client.items().checkIn(
@@ -1104,6 +1236,10 @@ public final class ItemsClient {
   /**
    * Discards a file check-out.
    *
+   * <p>API reference section 3.31: {@code POST /sf/v3/Items({id})/DiscardCheckOut}.
+   *
+   * <p>The reference describes an Item response. This SDK method discards that response.
+   *
    * <pre>{@code
    * client.items().discardCheckOut("fi123");
    * }</pre>
@@ -1116,6 +1252,10 @@ public final class ItemsClient {
 
   /**
    * Discards a file check-out with an explicit retry policy.
+   *
+   * <p>API reference section 3.31: {@code POST /sf/v3/Items({id})/DiscardCheckOut}.
+   *
+   * <p>The reference describes an Item response. This SDK method discards that response.
    *
    * <pre>{@code
    * client.items().discardCheckOut("fi123", RetryPolicy.DEFAULT);

@@ -10,7 +10,13 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/** Item-specific query model that merges OData and ShareFile non-OData parameters. */
+/**
+ * Item-specific query model that merges OData and ShareFile non-OData parameters.
+ *
+ * <p>Parameters are endpoint-specific; see {@code docs/API_REFERENCE.md}, section 3. Only set
+ * parameters documented for the target endpoint. Unset parameters are omitted so the API applies
+ * its defaults. This model does not validate which parameters an endpoint accepts.
+ */
 public final class ItemQuery {
 
   private final ODataQuery odataQuery;
@@ -75,7 +81,7 @@ public final class ItemQuery {
     private Builder() {}
 
     /**
-     * Sets the odata.
+     * Sets OData query options to merge with endpoint-specific parameters.
      *
      * @param odataQuery odata query
      * @return this builder
@@ -86,7 +92,10 @@ public final class ItemQuery {
     }
 
     /**
-     * Sets the include deleted.
+     * Sets {@code includeDeleted} for item lookup, Children, Stream, or Download.
+     *
+     * <p>For Stream this includes expired versions; for Download it includes archived items and
+     * requires administrator privileges.
      *
      * @param includeDeleted include deleted; {@code null} removes this parameter
      * @return this builder
@@ -96,7 +105,7 @@ public final class ItemQuery {
     }
 
     /**
-     * Sets the ordering mode.
+     * Sets {@code orderingMode} for Children; the API default is {@code FoldersFirst}.
      *
      * @param orderingMode ordering mode; {@code null} removes this parameter
      * @return this builder
@@ -106,7 +115,7 @@ public final class ItemQuery {
     }
 
     /**
-     * Sets the tree mode.
+     * Sets the required {@code treemode} for TreeView (Copy, Move, or Manage).
      *
      * @param treeMode tree mode; {@code null} removes this parameter
      * @return this builder
@@ -116,7 +125,7 @@ public final class ItemQuery {
     }
 
     /**
-     * Sets the source id.
+     * Sets the optional {@code sourceId} for TreeView.
      *
      * @param sourceId source id; {@code null} removes this parameter
      * @return this builder
@@ -126,7 +135,7 @@ public final class ItemQuery {
     }
 
     /**
-     * Sets the can create root folder.
+     * Sets whether TreeView allows root folder creation ({@code canCreateRootFolder}).
      *
      * @param canCreateRootFolder can create root folder; {@code null} removes this parameter
      * @return this builder
@@ -136,7 +145,7 @@ public final class ItemQuery {
     }
 
     /**
-     * Sets the file box.
+     * Sets the optional {@code fileBox} parameter for TreeView.
      *
      * @param fileBox file box; {@code null} removes this parameter
      * @return this builder
@@ -146,7 +155,9 @@ public final class ItemQuery {
     }
 
     /**
-     * Sets the redirect.
+     * Sets {@code redirect}: true requests HTTP 302; false requests a JSON specification.
+     *
+     * <p>Use false with SDK methods that deserialize DownloadSpecification or Redirection.
      *
      * @param redirect redirect; {@code null} removes this parameter
      * @return this builder
@@ -156,7 +167,7 @@ public final class ItemQuery {
     }
 
     /**
-     * Sets the include all versions.
+     * Sets {@code includeAllVersions} to include old file versions in folder downloads.
      *
      * @param includeAllVersions include all versions; {@code null} removes this parameter
      * @return this builder
@@ -166,7 +177,7 @@ public final class ItemQuery {
     }
 
     /**
-     * Sets the size.
+     * Sets thumbnail {@code size} in pixels: 75 (API default) or 600.
      *
      * @param size size; {@code null} removes this parameter
      * @return this builder
@@ -176,7 +187,8 @@ public final class ItemQuery {
     }
 
     /**
-     * Sets the path.
+     * Sets the required {@code path} for ByPath; absolute for collection lookup, relative for
+     * lookup under an item.
      *
      * @param path path; {@code null} removes this parameter
      * @return this builder
@@ -186,7 +198,7 @@ public final class ItemQuery {
     }
 
     /**
-     * Sets the query.
+     * Sets the required search text ({@code query}) for Search.
      *
      * @param query query; {@code null} removes this parameter
      * @return this builder
@@ -196,7 +208,7 @@ public final class ItemQuery {
     }
 
     /**
-     * Sets the max results.
+     * Sets {@code maxResults} for Search; the folder search API default is 50.
      *
      * @param maxResults max results; {@code null} removes this parameter
      * @return this builder
@@ -206,7 +218,8 @@ public final class ItemQuery {
     }
 
     /**
-     * Sets the skip.
+     * Sets {@code skip} for Search; the folder search API default is zero. This is distinct from
+     * the OData {@code $skip} option.
      *
      * @param skip skip; {@code null} removes this parameter
      * @return this builder
@@ -216,7 +229,7 @@ public final class ItemQuery {
     }
 
     /**
-     * Sets the home folder only.
+     * Sets {@code homeFolderOnly} for global Search.
      *
      * @param homeFolderOnly home folder only; {@code null} removes this parameter
      * @return this builder
@@ -226,7 +239,7 @@ public final class ItemQuery {
     }
 
     /**
-     * Sets the user id.
+     * Sets the required {@code userid} for UserDeletedItems.
      *
      * @param userId user id; {@code null} removes this parameter
      * @return this builder
@@ -236,7 +249,7 @@ public final class ItemQuery {
     }
 
     /**
-     * Sets the zone.
+     * Sets the optional {@code zone} filter for UserDeletedItems or ByDlpStatus.
      *
      * @param zone zone; {@code null} removes this parameter
      * @return this builder
@@ -246,7 +259,7 @@ public final class ItemQuery {
     }
 
     /**
-     * Sets the status.
+     * Sets the required DLP {@code status} for ByDlpStatus.
      *
      * @param status status; {@code null} removes this parameter
      * @return this builder
@@ -256,7 +269,7 @@ public final class ItemQuery {
     }
 
     /**
-     * Sets the end date.
+     * Sets the optional creation-date filter {@code enddate} for ByDlpStatus.
      *
      * @param endDate end date; {@code null} removes this parameter
      * @return this builder

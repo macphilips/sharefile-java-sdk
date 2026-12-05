@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/** Explicit ShareFile resource client for `/AccessControls` endpoints. */
+/** Explicit ShareFile resource client for {@code /AccessControls} endpoints. */
 public final class AccessControlsClient {
 
   private static final TypeReference<ODataFeed<AccessControl>> ACCESS_CONTROL_FEED_TYPE =
@@ -35,6 +35,9 @@ public final class AccessControlsClient {
   /**
    * Retrieves a single access-control entry by its composite principal/item key.
    *
+   * <p>API reference section 8.1: {@code GET
+   * /sf/v3/AccessControls(principalid={principalId},itemid={itemId})}.
+   *
    * <pre>{@code
    * AccessControl acl = client.accessControls().getById("user-1", "fo123");
    * }</pre>
@@ -51,6 +54,8 @@ public final class AccessControlsClient {
   /**
    * Lists all access controls applied directly to an item.
    *
+   * <p>API reference section 8.2: {@code GET /sf/v3/Items({id})/AccessControls}.
+   *
    * <pre>{@code
    * ODataFeed<AccessControl> acls = client.accessControls().getByItem("fo123");
    * }</pre>
@@ -65,6 +70,11 @@ public final class AccessControlsClient {
 
   /**
    * Creates an item-scoped access control using the default retry policy.
+   *
+   * <p>API reference section 8.3: {@code POST /sf/v3/Items({id})/AccessControls}.
+   *
+   * <p>Recursive permission application may return an AsyncOperation instead of an AccessControl.
+   * Poll a pending operation with {@link AsyncOperationsClient#awaitCompletion}.
    *
    * <pre>{@code
    * OperationResult<AccessControl> result =
@@ -84,6 +94,11 @@ public final class AccessControlsClient {
   /**
    * Creates an item-scoped access control with an explicit retry policy.
    *
+   * <p>API reference section 8.3: {@code POST /sf/v3/Items({id})/AccessControls}.
+   *
+   * <p>Recursive permission application may return an AsyncOperation instead of an AccessControl.
+   * Poll a pending operation with {@link AsyncOperationsClient#awaitCompletion}.
+   *
    * @param itemId item identifier
    * @param acl access-control payload
    * @param recursive whether the change should be applied recursively
@@ -101,6 +116,11 @@ public final class AccessControlsClient {
 
   /**
    * Updates an item-scoped access control using the default retry policy.
+   *
+   * <p>API reference section 8.4: {@code PATCH /sf/v3/Items({id})/AccessControls}.
+   *
+   * <p>Recursive permission updates may return an AsyncOperation instead of an AccessControl. Poll
+   * a pending operation with {@link AsyncOperationsClient#awaitCompletion}.
    *
    * <pre>{@code
    * OperationResult<AccessControl> result =
@@ -120,6 +140,11 @@ public final class AccessControlsClient {
   /**
    * Updates an item-scoped access control with an explicit retry policy.
    *
+   * <p>API reference section 8.4: {@code PATCH /sf/v3/Items({id})/AccessControls}.
+   *
+   * <p>Recursive permission updates may return an AsyncOperation instead of an AccessControl. Poll
+   * a pending operation with {@link AsyncOperationsClient#awaitCompletion}.
+   *
    * @param itemId item identifier
    * @param acl updated access-control payload
    * @param recursive whether the change should be applied recursively
@@ -138,6 +163,9 @@ public final class AccessControlsClient {
   /**
    * Deletes an access-control entry for a principal on an item.
    *
+   * <p>API reference section 8.5: {@code DELETE
+   * /sf/v3/AccessControls(principalid={principalId},itemid={itemId})}.
+   *
    * <pre>{@code
    * client.accessControls().delete("user-1", "fo123");
    * }</pre>
@@ -151,6 +179,8 @@ public final class AccessControlsClient {
 
   /**
    * Applies a bulk access-control request to an item using the default retry policy.
+   *
+   * <p>API reference section 8.6: {@code POST /sf/v3/Items({id})/AccessControls/BulkSet}.
    *
    * <pre>{@code
    * AccessControlBulkResult result = client.accessControls().bulkSet("fo123", request);
@@ -167,6 +197,8 @@ public final class AccessControlsClient {
   /**
    * Applies a bulk access-control request to an item with an explicit retry policy.
    *
+   * <p>API reference section 8.6: {@code POST /sf/v3/Items({id})/AccessControls/BulkSet}.
+   *
    * @param itemId item identifier
    * @param request bulk access-control request payload
    * @param policy retry policy override
@@ -181,6 +213,9 @@ public final class AccessControlsClient {
   /**
    * Applies a bulk access-control request for a principal across multiple items using the default
    * retry policy.
+   *
+   * <p>API reference section 8.7: {@code POST
+   * /sf/v3/AccessControls/BulkSetForPrincipal?principalId={principalId}}.
    *
    * <pre>{@code
    * AccessControlBulkResult result =
@@ -198,6 +233,9 @@ public final class AccessControlsClient {
 
   /**
    * Applies a bulk access-control request for a principal with an explicit retry policy.
+   *
+   * <p>API reference section 8.7: {@code POST
+   * /sf/v3/AccessControls/BulkSetForPrincipal?principalId={principalId}}.
    *
    * @param principalId principal identifier
    * @param request bulk access-control request payload
@@ -219,6 +257,8 @@ public final class AccessControlsClient {
    * Clones access controls from one principal to other principals in a folder using the default
    * retry policy.
    *
+   * <p>API reference section 8.8: {@code POST /sf/v3/AccessControls/Clone}.
+   *
    * <pre>{@code
    * client.accessControls().clone("fo123", "group-source", List.of("group-a", "group-b"));
    * }</pre>
@@ -233,6 +273,8 @@ public final class AccessControlsClient {
 
   /**
    * Clones access controls from one principal to other principals with an explicit retry policy.
+   *
+   * <p>API reference section 8.8: {@code POST /sf/v3/AccessControls/Clone}.
    *
    * @param folderId folder identifier
    * @param principalId source principal identifier
@@ -251,6 +293,8 @@ public final class AccessControlsClient {
   /**
    * Bulk-deletes principals from an item's access controls using the default retry policy.
    *
+   * <p>API reference section 8.9: {@code POST /sf/v3/Items({id})/AccessControls/BulkDelete}.
+   *
    * <pre>{@code
    * client.accessControls().bulkDelete("fo123", List.of("user-1", "group-2"));
    * }</pre>
@@ -265,6 +309,8 @@ public final class AccessControlsClient {
   /**
    * Bulk-deletes principals from an item's access controls with an explicit retry policy.
    *
+   * <p>API reference section 8.9: {@code POST /sf/v3/Items({id})/AccessControls/BulkDelete}.
+   *
    * @param itemId item identifier
    * @param principalIds principal identifiers to remove
    * @param policy retry policy override
@@ -275,6 +321,8 @@ public final class AccessControlsClient {
 
   /**
    * Sends ACL notification messages to users using the default retry policy.
+   *
+   * <p>API reference section 8.11: {@code POST /sf/v3/Items({id})/AccessControls/NotifyUsers}.
    *
    * <pre>{@code
    * client.accessControls().notifyUsers("fo123", List.of("user-1"), "Access granted");
@@ -290,6 +338,8 @@ public final class AccessControlsClient {
 
   /**
    * Sends ACL notification messages to users with an explicit retry policy.
+   *
+   * <p>API reference section 8.11: {@code POST /sf/v3/Items({id})/AccessControls/NotifyUsers}.
    *
    * @param itemId item identifier
    * @param userIds user identifiers to notify

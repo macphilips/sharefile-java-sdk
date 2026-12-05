@@ -8,7 +8,7 @@ import io.github.indraftsolutions.sharefile.core.model.ODataFeed;
 import io.github.indraftsolutions.sharefile.core.odata.ODataQuery;
 import java.util.Objects;
 
-/** Explicit ShareFile resource client for `/Groups` endpoints. */
+/** Explicit ShareFile resource client for {@code /Groups} endpoints. */
 public final class GroupsClient {
 
   private static final TypeReference<ODataFeed<Group>> GROUP_FEED_TYPE = new TypeReference<>() {};
@@ -28,6 +28,8 @@ public final class GroupsClient {
   /**
    * Retrieves a group by identifier.
    *
+   * <p>API reference section 7.2: {@code GET /sf/v3/Groups({id})}.
+   *
    * <pre>{@code
    * Group group = client.groups().getById("group-1");
    * }</pre>
@@ -42,6 +44,8 @@ public final class GroupsClient {
   /**
    * Lists groups with no additional query options.
    *
+   * <p>API reference section 7.1: {@code GET /sf/v3/Groups}.
+   *
    * <pre>{@code
    * ODataFeed<Group> groups = client.groups().list();
    * }</pre>
@@ -54,6 +58,8 @@ public final class GroupsClient {
 
   /**
    * Lists groups using OData query options.
+   *
+   * <p>API reference section 7.1: {@code GET /sf/v3/Groups}.
    *
    * <pre>{@code
    * ODataFeed<Group> groups = client.groups().list(ODataQuery.builder().top(25).build());
@@ -69,6 +75,8 @@ public final class GroupsClient {
   /**
    * Creates a group with the default retry policy.
    *
+   * <p>API reference section 7.3: {@code POST /sf/v3/Groups}.
+   *
    * <pre>{@code
    * Group created = client.groups().create(group);
    * }</pre>
@@ -83,6 +91,8 @@ public final class GroupsClient {
   /**
    * Creates a group with an explicit retry policy.
    *
+   * <p>API reference section 7.3: {@code POST /sf/v3/Groups}.
+   *
    * @param group group payload
    * @param policy retry policy override
    * @return created group
@@ -93,6 +103,8 @@ public final class GroupsClient {
 
   /**
    * Updates an existing group with the default retry policy.
+   *
+   * <p>API reference section 7.4: {@code PATCH /sf/v3/Groups({id})}.
    *
    * <pre>{@code
    * Group updated = client.groups().update("group-1", group);
@@ -109,6 +121,8 @@ public final class GroupsClient {
   /**
    * Updates an existing group with an explicit retry policy.
    *
+   * <p>API reference section 7.4: {@code PATCH /sf/v3/Groups({id})}.
+   *
    * @param id group identifier
    * @param group partial or full group payload
    * @param policy retry policy override
@@ -120,6 +134,8 @@ public final class GroupsClient {
 
   /**
    * Deletes a group.
+   *
+   * <p>API reference section 7.5: {@code DELETE /sf/v3/Groups({id})}.
    *
    * <pre>{@code
    * client.groups().delete("group-1");
@@ -134,6 +150,8 @@ public final class GroupsClient {
   /**
    * Lists the members of a group.
    *
+   * <p>API reference section 7.6: {@code GET /sf/v3/Groups({id})/Contacts}.
+   *
    * <pre>{@code
    * ODataFeed<Contact> members = client.groups().getMembers("group-1");
    * }</pre>
@@ -147,6 +165,8 @@ public final class GroupsClient {
 
   /**
    * Lists the members of a group using OData query options.
+   *
+   * <p>API reference section 7.6: {@code GET /sf/v3/Groups({id})/Contacts}.
    *
    * <pre>{@code
    * ODataFeed<Contact> members =
@@ -165,6 +185,11 @@ public final class GroupsClient {
   /**
    * Adds a contact or user to a group with the default retry policy.
    *
+   * <p>API reference section 7.7: {@code POST /sf/v3/Groups({id})/Contacts}.
+   *
+   * <p>The reference accepts an array of Contact objects and returns the updated contacts list.
+   * This SDK sends one Contact object and expects one Contact; this mapping requires verification.
+   *
    * <pre>{@code
    * Contact contact = client.groups().addMember("group-1", "user-1");
    * }</pre>
@@ -179,6 +204,11 @@ public final class GroupsClient {
 
   /**
    * Adds a contact or user to a group with an explicit retry policy.
+   *
+   * <p>API reference section 7.7: {@code POST /sf/v3/Groups({id})/Contacts}.
+   *
+   * <p>The reference accepts an array of Contact objects and returns the updated contacts list.
+   * This SDK sends one Contact object and expects one Contact; this mapping requires verification.
    *
    * @param groupId group identifier
    * @param userId contact or user identifier to add
@@ -195,6 +225,10 @@ public final class GroupsClient {
   /**
    * Removes a contact or user from a group.
    *
+   * <p>API reference section 7.8: {@code DELETE /sf/v3/Groups({id})/Contacts}.
+   *
+   * <p>Sends a one-element array of Contact objects in the DELETE request body.
+   *
    * <pre>{@code
    * client.groups().removeMember("group-1", "user-1");
    * }</pre>
@@ -210,6 +244,8 @@ public final class GroupsClient {
 
   /**
    * Exports group contacts as a document payload.
+   *
+   * <p>API reference section 7.9: {@code GET /sf/v3/Groups({id})/ExportDocument}.
    *
    * <pre>{@code
    * byte[] export = client.groups().exportContacts("group-1");

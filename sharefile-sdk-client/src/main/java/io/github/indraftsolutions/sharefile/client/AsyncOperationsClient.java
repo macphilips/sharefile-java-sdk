@@ -9,7 +9,12 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Objects;
 
-/** Explicit ShareFile resource client for `/AsyncOperations` endpoints. */
+/**
+ * Explicit ShareFile resource client for {@code /AsyncOperations} endpoints.
+ *
+ * <p>API reference section 12 also lists batch, folder, cancel, update, and delete endpoints; this
+ * client currently exposes ID lookup, collection listing, and polling.
+ */
 public final class AsyncOperationsClient {
 
   private static final Duration POLL_INTERVAL = Duration.ofSeconds(1);
@@ -29,6 +34,8 @@ public final class AsyncOperationsClient {
   /**
    * Retrieves a single async operation by identifier.
    *
+   * <p>API reference section 12.1: {@code GET /sf/v3/AsyncOperations({id})}.
+   *
    * <pre>{@code
    * AsyncOperation operation = client.asyncOperations().getById("op-123");
    * }</pre>
@@ -44,6 +51,10 @@ public final class AsyncOperationsClient {
   /**
    * Lists async operations with no additional query options.
    *
+   * <p>SDK extension from TECH_SPEC section 6.8: requests {@code GET /sf/v3/AsyncOperations}. API
+   * reference section 12 documents lookups by ID, batch, and folder, but no collection-list
+   * endpoint. This mapping requires verification.
+   *
    * <pre>{@code
    * ODataFeed<AsyncOperation> feed = client.asyncOperations().list();
    * }</pre>
@@ -56,6 +67,10 @@ public final class AsyncOperationsClient {
 
   /**
    * Lists async operations using OData query options.
+   *
+   * <p>SDK extension from TECH_SPEC section 6.8: requests {@code GET /sf/v3/AsyncOperations}. API
+   * reference section 12 documents lookups by ID, batch, and folder, but no collection-list
+   * endpoint. This mapping requires verification.
    *
    * <pre>{@code
    * ODataFeed<AsyncOperation> feed =
@@ -71,6 +86,11 @@ public final class AsyncOperationsClient {
 
   /**
    * Polls an async operation until it reaches a terminal state or the timeout expires.
+   *
+   * <p>API reference section 12.1: {@code GET /sf/v3/AsyncOperations({id})}.
+   *
+   * <p>Polls once per second until State is Completed, Error, or Cancelled. A terminal state can
+   * indicate failure or cancellation; inspect the returned State before treating it as success.
    *
    * <pre>{@code
    * AsyncOperation completed =

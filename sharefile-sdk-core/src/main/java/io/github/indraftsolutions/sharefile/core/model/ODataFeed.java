@@ -9,6 +9,10 @@ import java.util.List;
 /**
  * Represents an OData collection response containing items and paging metadata.
  *
+ * <p>API reference section 2.4 maps entities to {@code value}, the optional total count to {@code
+ * odata.count}, and the continuation URL to {@code odata.nextLink}. Iterating this feed visits only
+ * the current page; it does not fetch subsequent pages.
+ *
  * @param <T> the entity type contained in the feed
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -48,7 +52,7 @@ public class ODataFeed<T> implements Iterable<T> {
   }
 
   /**
-   * Returns the count.
+   * Returns the optional total count ({@code odata.count}), not the current page size.
    *
    * @return the count
    */
@@ -66,7 +70,7 @@ public class ODataFeed<T> implements Iterable<T> {
   }
 
   /**
-   * Returns the next link.
+   * Returns the optional continuation URL ({@code odata.nextLink}).
    *
    * @return the next link
    */
@@ -84,7 +88,7 @@ public class ODataFeed<T> implements Iterable<T> {
   }
 
   /**
-   * Returns the ShareFile wire value.
+   * Returns the entities in the current page ({@code value}), or {@code null} if absent.
    *
    * @return the entities in this page
    */

@@ -29,7 +29,7 @@ public enum GrantType {
   }
 
   /**
-   * Parses the case-insensitive ShareFile wire value.
+   * Parses the exact, case-sensitive OAuth grant value from API reference section 14.
    *
    * @param value value
    * @return the matching GrantType constant

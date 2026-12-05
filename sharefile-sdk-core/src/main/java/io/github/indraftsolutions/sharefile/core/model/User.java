@@ -11,7 +11,11 @@ import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 
-/** Represents a ShareFile user entity. */
+/**
+ * Represents a ShareFile user entity.
+ *
+ * <p>Property definitions: {@code docs/API_REFERENCE.md}, section 13.3.
+ */
 @JsonTypeInfo(
     use = JsonTypeInfo.Id.CUSTOM,
     include = As.EXISTING_PROPERTY,
@@ -26,27 +30,35 @@ public class User extends ODataEntity {
   /** Creates an empty User instance. */
   public User() {}
 
+  /** Primary email. */
   @JsonProperty("Email")
   private String email;
 
+  /** First name. */
   @JsonProperty("FirstName")
   private String firstName;
 
+  /** Last name. */
   @JsonProperty("LastName")
   private String lastName;
 
+  /** Company name. */
   @JsonProperty("Company")
   private String company;
 
+  /** Default storage zone. */
   @JsonProperty("DefaultZone")
   private Zone defaultZone;
 
+  /** Security settings. */
   @JsonProperty("Security")
   private UserSecurity security;
 
+  /** User preferences. */
   @JsonProperty("Preferences")
   private UserPreferences preferences;
 
+  /** Assigned roles. */
   @JsonProperty("Roles")
   private List<String> roles;
 }

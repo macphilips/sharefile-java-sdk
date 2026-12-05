@@ -4,7 +4,12 @@ import io.github.indraftsolutions.sharefile.core.model.Session;
 import io.github.indraftsolutions.sharefile.core.odata.ODataQuery;
 import java.util.Objects;
 
-/** Explicit ShareFile resource client for `/Sessions` endpoints. */
+/**
+ * Explicit ShareFile resource client for `/Sessions` endpoints.
+ *
+ * <p>These session endpoints are defined by SF-16 and TECH_SPEC. They are not documented in
+ * docs/API_REFERENCE.md and require endpoint verification.
+ */
 public final class SessionsClient {
 
   private final ResourceRequestExecutor executor;

@@ -7,6 +7,10 @@ import java.util.Optional;
  * Represents the outcome of a ShareFile operation that may complete immediately or continue
  * asynchronously.
  *
+ * <p>API reference sections 3.28 and 3.42 describe async responses for cross-zone copies and moves;
+ * sections 8.3 and 8.4 describe them for recursive permission changes. A pending result contains an
+ * AsyncOperation ID to poll; this wrapper does not poll or fetch the eventual entity.
+ *
  * @param <T> the entity type produced when the operation completes synchronously
  */
 public sealed interface OperationResult<T> {
@@ -41,7 +45,8 @@ public sealed interface OperationResult<T> {
    * instead.
    *
    * @return the completed entity
-   * @throws ShareFileAsyncOperationException if the operation completed asynchronously
+   * @throws ShareFileAsyncOperationException if the response contains an asynchronous operation
+   *     instead of an entity
    */
   @SuppressWarnings("unchecked")
   default T getEntityOrThrow() {

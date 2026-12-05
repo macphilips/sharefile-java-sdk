@@ -14,7 +14,7 @@ import io.github.indraftsolutions.sharefile.core.odata.Filter;
 import io.github.indraftsolutions.sharefile.core.odata.ODataQuery;
 import java.util.Objects;
 
-/** Explicit ShareFile resource client for `/Users` endpoints. */
+/** Explicit ShareFile resource client for {@code /Users} endpoints. */
 public final class UsersClient {
 
   private static final TypeReference<ODataFeed<User>> USER_FEED_TYPE = new TypeReference<>() {};
@@ -34,6 +34,8 @@ public final class UsersClient {
   /**
    * Retrieves a user by identifier with no additional query options.
    *
+   * <p>API reference section 4.2: {@code GET /sf/v3/Users({id})}.
+   *
    * <pre>{@code
    * User user = client.users().getById("user-1");
    * }</pre>
@@ -47,6 +49,8 @@ public final class UsersClient {
 
   /**
    * Retrieves a user by identifier using OData query options.
+   *
+   * <p>API reference section 4.2: {@code GET /sf/v3/Users({id})}.
    *
    * <pre>{@code
    * User user = client.users().getById("user-1", ODataQuery.builder().expand("Preferences").build());
@@ -63,6 +67,9 @@ public final class UsersClient {
   /**
    * Lists users with no additional query options.
    *
+   * <p>SDK extension: expects a feed from {@code GET /sf/v3/Users}. API reference section 4.1
+   * documents a single current User for this URL, so collection behavior requires verification.
+   *
    * <pre>{@code
    * ODataFeed<User> users = client.users().list();
    * }</pre>
@@ -76,6 +83,9 @@ public final class UsersClient {
   /**
    * Lists users using OData query options.
    *
+   * <p>SDK extension: expects a feed from {@code GET /sf/v3/Users}. API reference section 4.1
+   * documents a single current User for this URL, so collection behavior requires verification.
+   *
    * @param query OData query options
    * @return feed of users
    */
@@ -85,6 +95,8 @@ public final class UsersClient {
 
   /**
    * Retrieves the currently authenticated user.
+   *
+   * <p>API reference section 4.1: {@code GET /sf/v3/Users}.
    *
    * <pre>{@code
    * User me = client.users().getCurrentUser();
@@ -98,6 +110,11 @@ public final class UsersClient {
 
   /**
    * Looks up a user by email address using a filtered users feed.
+   *
+   * <p>The SDK uses {@code GET /sf/v3/Users} with {@code $filter=Email eq ...} and {@code $top=1},
+   * as specified in TECH_SPEC section 6.8. API reference section 4.3 instead documents {@code GET
+   * /sf/v3/Users?emailaddress={email}}, returning a single User. These request and response
+   * mappings differ and require verification.
    *
    * <pre>{@code
    * User user = client.users().getByEmail("user@example.com");
@@ -120,6 +137,8 @@ public final class UsersClient {
   /**
    * Creates a new user.
    *
+   * <p>API reference section 4.4: {@code POST /sf/v3/Users}.
+   *
    * <pre>{@code
    * User created = client.users().create(user);
    * }</pre>
@@ -133,6 +152,8 @@ public final class UsersClient {
 
   /**
    * Creates a new user with an explicit retry policy.
+   *
+   * <p>API reference section 4.4: {@code POST /sf/v3/Users}.
    *
    * <pre>{@code
    * User created = client.users().create(user, RetryPolicy.retryOnServerError(1));
@@ -149,13 +170,18 @@ public final class UsersClient {
   /**
    * Updates an existing user.
    *
+   * <p>API reference section 4.7: {@code PATCH /sf/v3/Users({id})}.
+   *
+   * <p>The reference describes a modified User response. The SDK wraps it in {@link
+   * OperationResult}; the reference does not specify an async trigger for this endpoint.
+   *
    * <pre>{@code
    * OperationResult<User> updated = client.users().update("user-1", user);
    * }</pre>
    *
    * @param id user identifier
    * @param user partial or full user payload
-   * @return operation result carrying the updated user
+   * @return operation result wrapping the response; the reference documents a modified user
    */
   public OperationResult<User> update(String id, User user) {
     return update(id, user, RetryPolicy.DEFAULT);
@@ -163,6 +189,11 @@ public final class UsersClient {
 
   /**
    * Updates an existing user with an explicit retry policy.
+   *
+   * <p>API reference section 4.7: {@code PATCH /sf/v3/Users({id})}.
+   *
+   * <p>The reference describes a modified User response. The SDK wraps it in {@link
+   * OperationResult}; the reference does not specify an async trigger for this endpoint.
    *
    * <pre>{@code
    * OperationResult<User> updated =
@@ -172,7 +203,7 @@ public final class UsersClient {
    * @param id user identifier
    * @param user partial or full user payload
    * @param policy retry policy to apply to the request
-   * @return operation result carrying the updated user
+   * @return operation result wrapping the response; the reference documents a modified user
    */
   public OperationResult<User> update(String id, User user, RetryPolicy policy) {
     return executor.patchOperationResult(executor.entityUri(id), user, User.class, policy);
@@ -180,6 +211,8 @@ public final class UsersClient {
 
   /**
    * Deletes a user.
+   *
+   * <p>API reference section 4.22: {@code DELETE /sf/v3/Users({id})}.
    *
    * <pre>{@code
    * client.users().delete("user-1");
@@ -193,6 +226,8 @@ public final class UsersClient {
 
   /**
    * Retrieves user preferences.
+   *
+   * <p>API reference section 4.16: {@code GET /sf/v3/Users({id})/Preferences}.
    *
    * <pre>{@code
    * UserPreferences prefs = client.users().getPreferences("user-1");
@@ -208,6 +243,8 @@ public final class UsersClient {
 
   /**
    * Updates user preferences.
+   *
+   * <p>API reference section 4.17: {@code PATCH /sf/v3/Users({id})/Preferences}.
    *
    * <pre>{@code
    * UserPreferences updated = client.users().updatePreferences("user-1", prefs);
@@ -225,6 +262,8 @@ public final class UsersClient {
   /**
    * Retrieves user security settings.
    *
+   * <p>API reference section 4.18: {@code GET /sf/v3/Users({id})/Security}.
+   *
    * <pre>{@code
    * UserSecurity security = client.users().getSecurity("user-1");
    * }</pre>
@@ -239,6 +278,10 @@ public final class UsersClient {
 
   /**
    * Updates user security settings.
+   *
+   * <p>SDK extension: sends {@code PATCH /sf/v3/Users({id})/Security}, as specified in TECH_SPEC
+   * section 6.8. API reference section 4.18 documents only GET on this subresource; section 4.7
+   * updates Security inside the User payload. This mapping requires verification.
    *
    * <pre>{@code
    * UserSecurity updated = client.users().updateSecurity("user-1", security);
@@ -255,6 +298,10 @@ public final class UsersClient {
   /**
    * Triggers a password reset for a user.
    *
+   * <p>The SDK sends {@code POST /sf/v3/Users({id})/ResetPassword} with no payload. API reference
+   * section 4.19 instead uses {@code POST /sf/v3/Users/ResetPassword} with NewPassword and
+   * OldPassword in the body. This mapping requires verification.
+   *
    * <pre>{@code
    * client.users().resetPassword("user-1");
    * }</pre>
@@ -267,6 +314,10 @@ public final class UsersClient {
 
   /**
    * Triggers a password reset for a user with an explicit retry policy.
+   *
+   * <p>The SDK sends {@code POST /sf/v3/Users({id})/ResetPassword} with no payload. API reference
+   * section 4.19 instead uses {@code POST /sf/v3/Users/ResetPassword} with NewPassword and
+   * OldPassword in the body. This mapping requires verification.
    *
    * <pre>{@code
    * client.users().resetPassword("user-1", RetryPolicy.retryOnServerError(1));
@@ -282,6 +333,10 @@ public final class UsersClient {
   /**
    * Resends the welcome email for a user.
    *
+   * <p>The SDK sends {@code POST /sf/v3/Users({id})/ResendWelcome} with no payload. API reference
+   * section 4.21 instead uses {@code POST /sf/v3/Users({id})/WelcomeNotification} with
+   * CustomMessage and NotifySender in the body. This mapping requires verification.
+   *
    * <pre>{@code
    * client.users().sendWelcomeEmail("user-1");
    * }</pre>
@@ -294,6 +349,10 @@ public final class UsersClient {
 
   /**
    * Resends the welcome email for a user with an explicit retry policy.
+   *
+   * <p>The SDK sends {@code POST /sf/v3/Users({id})/ResendWelcome} with no payload. API reference
+   * section 4.21 instead uses {@code POST /sf/v3/Users({id})/WelcomeNotification} with
+   * CustomMessage and NotifySender in the body. This mapping requires verification.
    *
    * <pre>{@code
    * client.users().sendWelcomeEmail("user-1", RetryPolicy.retryOnServerError(1));
@@ -309,6 +368,8 @@ public final class UsersClient {
   /**
    * Lists the groups associated with a user.
    *
+   * <p>API reference section 4.40: {@code GET /sf/v3/Users({id})/Groups}.
+   *
    * <pre>{@code
    * ODataFeed<Group> groups = client.users().getGroups("user-1");
    * }</pre>
@@ -323,6 +384,8 @@ public final class UsersClient {
 
   /**
    * Lists all shared folders visible to the current user.
+   *
+   * <p>API reference section 4.26: {@code GET /sf/v3/Users/AllSharedFolders}.
    *
    * <pre>{@code
    * ODataFeed<Item> folders = client.users().getAllSharedFolders();

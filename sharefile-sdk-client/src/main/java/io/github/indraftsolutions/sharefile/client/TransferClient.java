@@ -117,6 +117,8 @@ public final class TransferClient {
    * upload protocol. File-backed threaded uploads split the file into chunks and can upload chunks
    * in parallel according to the configured {@code UploadOptions.threadCount}.
    *
+   * <p>API reference section 3.41: {@code POST /sf/v3/Items({folderId})/Upload2}.
+   *
    * <pre>{@code
    * UploadResult result = client.transfers().upload(
    *     "fo-folder",
@@ -164,6 +166,8 @@ public final class TransferClient {
    * you need parallel chunk uploads. Explicit {@link UploadMethod#STREAMED} uploads require a
    * file-backed source and are rejected for this overload.
    *
+   * <p>API reference section 3.41: {@code POST /sf/v3/Items({folderId})/Upload2}.
+   *
    * <pre>{@code
    * try (InputStream in = Files.newInputStream(Path.of("/tmp/audio.wav"))) {
    *   UploadResult result = client.transfers().upload(
@@ -201,6 +205,11 @@ public final class TransferClient {
   /**
    * Streams a file to a share through upload negotiation, data transfer, and finalization.
    *
+   * <p>API reference section 5.22: {@code POST /sf/v3/Shares({id})/Upload2}.
+   *
+   * <p>The destination must be a request-style share. File bytes are streamed to the returned
+   * ChunkUri, then finalized when required, without forwarding the API bearer token.
+   *
    * @param shareId destination share ID
    * @param file source file
    * @param options transfer options, or {@code null} for defaults
@@ -231,6 +240,8 @@ public final class TransferClient {
    * <p>The returned {@link UploadHandle} exposes the backing {@link CompletableFuture}, progress
    * snapshot, cancellation, and blocking await helpers. Callback methods configured through {@link
    * UploadOptions.Builder#callback(UploadCallback)} are invoked for lifecycle events.
+   *
+   * <p>API reference section 3.41: {@code POST /sf/v3/Items({folderId})/Upload2}.
    *
    * @param folderId target ShareFile folder id
    * @param file local file path
@@ -274,6 +285,8 @@ public final class TransferClient {
    * <p>The upload runs on the client's async executor. Stream-backed threaded uploads are chunked
    * sequentially in the background because the source stream is forward-only. The stream is
    * consumed and closed by the background upload task.
+   *
+   * <p>API reference section 3.41: {@code POST /sf/v3/Items({folderId})/Upload2}.
    *
    * <pre>{@code
    * UploadHandle handle = client.transfers().uploadAsync(
@@ -336,6 +349,11 @@ public final class TransferClient {
   /**
    * Starts a share upload on the configured executor, exposing progress and cancellation.
    *
+   * <p>API reference section 5.22: {@code POST /sf/v3/Shares({id})/Upload2}.
+   *
+   * <p>The destination must be a request-style share. Uses the same negotiation, streaming, and
+   * finalization workflow as {@link #uploadToShare}.
+   *
    * @param shareId destination share ID
    * @param file source file
    * @param options transfer options, or {@code null} for defaults
@@ -376,6 +394,8 @@ public final class TransferClient {
    * Resolves a storage URL and streams the download to a file without forwarding the API bearer
    * token.
    *
+   * <p>API reference section 3.11: {@code GET /sf/v3/Items({id})/Download}.
+   *
    * @param itemId item ID
    * @param target destination file
    * @param options transfer options, or {@code null} for defaults
@@ -389,6 +409,8 @@ public final class TransferClient {
   /**
    * Opens a storage download stream without forwarding the API bearer token; the caller must close
    * it.
+   *
+   * <p>API reference section 3.11: {@code GET /sf/v3/Items({id})/Download}.
    *
    * @param itemId item ID
    * @param options transfer options, or {@code null} for defaults
@@ -424,6 +446,8 @@ public final class TransferClient {
   /**
    * Resolves the temporary storage URL using the API with automatic redirects disabled.
    *
+   * <p>API reference section 3.11: {@code GET /sf/v3/Items({id})/Download}.
+   *
    * @param itemId item ID
    * @return the download specification containing a temporary storage URL
    */
@@ -434,6 +458,8 @@ public final class TransferClient {
   /**
    * Resolves a bulk download URL and streams the selected items to a file without API bearer
    * credentials.
+   *
+   * <p>API reference section 3.27: {@code POST /sf/v3/Items({parentId})/BulkDownload}.
    *
    * @param parentId parent folder ID
    * @param itemIds IDs of items to include in the download
@@ -461,6 +487,8 @@ public final class TransferClient {
 
   /**
    * Starts a streamed download on the configured executor, exposing progress and cancellation.
+   *
+   * <p>API reference section 3.11: {@code GET /sf/v3/Items({id})/Download}.
    *
    * @param itemId item ID
    * @param target destination file
