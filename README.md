@@ -235,7 +235,10 @@ Releases are tag-driven. Pushing a tag that matches `v*.*.*` triggers the releas
 1. derives the release version from the Git tag by stripping the leading `v`
 2. runs the full build, checks, and aggregate coverage
 3. stages Maven artifacts with Gradle using `-PreleaseVersion=<tag-version>`
-4. signs and publishes the staged release bundle to Sonatype Central Portal with JReleaser
+4. validates every staged POM with Maven, resolving imported BOMs and their parents into the Maven cache used by PomChecker (separate from Gradle's cache)
+5. signs and publishes the staged release bundle to Sonatype Central Portal with JReleaser, keeping its POM checks enabled
+
+To run the Maven preflight locally after staging, run `mvn --batch-mode --no-transfer-progress --update-snapshots --non-recursive --file <staged-pom> validate` for each `.pom` under `build/staging-deploy`. This checks that BOM-managed dependency versions can be resolved without publishing artifacts. Maven must be installed; the GitHub-hosted release runner includes it.
 
 Maintainer flow:
 

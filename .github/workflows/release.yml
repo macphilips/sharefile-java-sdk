@@ -42,6 +42,20 @@ jobs:
       - name: Stage Central release artifacts
         run: ./gradlew -PreleaseVersion=${{ steps.version.outputs.release }} publishAllPublicationsToJReleaserStagingRepository --no-daemon
 
+      - name: Validate staged Maven POMs and resolve imported BOMs
+        shell: bash
+        run: |
+          # Gradle's dependency cache is separate from the Maven cache used by PomChecker.
+          # Resolve BOMs (including their parents/imports) before JReleaser validates them.
+          mapfile -d '' poms < <(find build/staging-deploy -type f -name '*.pom' -print0)
+          if (( ${#poms[@]} == 0 )); then
+            echo "No staged Maven POMs found" >&2
+            exit 1
+          fi
+          for pom in "${poms[@]}"; do
+            mvn --batch-mode --no-transfer-progress --update-snapshots --non-recursive --file "$pom" validate
+          done
+
       - name: Publish release to Sonatype Central with JReleaser
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
